@@ -106,6 +106,7 @@ def main():
     candidate.add_argument('--jex', action='store_true', help='verify Avaje Jex + CoilBase')
     candidate.add_argument('--quarkus', action='store_true', help='verify the Quarkus REST + CoilBase package')
     candidate.add_argument('--micronaut', action='store_true', help='verify Micronaut HTTP + Data JDBC')
+    candidate.add_argument('--helidon', action='store_true', help='verify Helidon WebServer + Data JDBC')
     parser.add_argument('--health-path', help='operational database-health route; defaults per target')
     database = parser.add_mutually_exclusive_group()
     database.add_argument('--vm', default='fb-512')
@@ -114,7 +115,7 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
     db_port = args.db_port if args.db_port is not None else (5432 if args.local else 15432)
-    health_path = args.health_path or ('/healthz' if args.jex else '/actuator/health')
+    health_path = args.health_path or ('/healthz' if args.jex or args.helidon else '/actuator/health')
     args.output.mkdir(parents=True, exist_ok=False)
     jar = ROOT/'market-replay-portfolio/app/target/market-replay-portfolio-0.1.0-SNAPSHOT.jar'
     if args.quarkus:
@@ -123,6 +124,8 @@ def main():
         jar = ROOT/'framework-benchmarks/jex-coilbase/target/portfolio-jex-coilbase.jar'
     if args.micronaut:
         jar = ROOT/'framework-benchmarks/micronaut-data-jdbc/target/distribution/portfolio-micronaut-data-jdbc.jar'
+    if args.helidon:
+        jar = ROOT/'framework-benchmarks/helidon-data-jdbc/target/distribution/portfolio-helidon-data-jdbc.jar'
     assert jar.exists(), 'package the reference application first'
     db_command = [] if args.local else [str(ROOT/'tools/vm.sh'), 'exec', args.vm]
     admin = Database(db_command + ['sudo','-u','postgres','psql','-X','-qAt','-v','ON_ERROR_STOP=1','-d','postgres'])
@@ -142,7 +145,8 @@ def main():
         'placement':'host JVM, fixture and PostgreSQL' if args.local else
                     'host JVM and fixture; PostgreSQL in existing VM',
         'target':'jex-coilbase' if args.jex else 'quarkus-coilbase' if args.quarkus else
-                 'micronaut-data-jdbc' if args.micronaut else 'spring-jdbc',
+                 'micronaut-data-jdbc' if args.micronaut else
+                 'helidon-data-jdbc' if args.helidon else 'spring-jdbc',
         'health_path':health_path,
         'launches':[], 'checks':[]}
     def passed(message):
@@ -185,7 +189,7 @@ def main():
             (args.output/'java.txt').write_text(subprocess.run(['java','-version'],capture_output=True,text=True,check=True).stderr)
             import hashlib
             summary['jar_sha256'] = hashlib.sha256(jar.read_bytes()).hexdigest()
-            if args.quarkus or args.jex or args.micronaut:
+            if args.quarkus or args.jex or args.micronaut or args.helidon:
                 summary['package_sha256'] = {str(p.relative_to(jar.parent)):hashlib.sha256(p.read_bytes()).hexdigest()
                     for p in sorted(jar.parent.rglob('*')) if p.is_file()}
             summary['started_at_utc'] = time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime())

@@ -20,7 +20,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--bundle', type=Path, required=True)
     p.add_argument('--output', type=Path, required=True)
-    p.add_argument('--candidate', choices=['jex-coilbase', 'quarkus-coilbase', 'spring-boot', 'micronaut-data-jdbc'], default='jex-coilbase')
+    p.add_argument('--candidate', choices=['jex-coilbase', 'quarkus-coilbase', 'spring-boot', 'micronaut-data-jdbc', 'helidon-data-jdbc'], default='jex-coilbase')
     p.add_argument('--fixture-url', default='http://127.0.0.1:8090/quotes')
     p.add_argument('--java-command', required=True, help='encoded JVM command from the host runner')
     p.add_argument('--idle-seconds', type=int, default=30)
@@ -134,7 +134,8 @@ def main():
         phase = 'postgres-only'
         time.sleep(3)
         jars = {'jex-coilbase':'portfolio-jex-coilbase.jar','quarkus-coilbase':'quarkus-app/quarkus-run.jar','spring-boot':'application.jar',
-                'micronaut-data-jdbc':'portfolio-micronaut-data-jdbc.jar'}
+                'micronaut-data-jdbc':'portfolio-micronaut-data-jdbc.jar',
+                'helidon-data-jdbc':'portfolio-helidon-data-jdbc.jar'}
         command = [java,*flags,'-Xlog:gc:file='+str(out/'gc.log'),'-jar',str(a.bundle/jars[a.candidate])]
         env = dict(java_env, SERVER_PORT='8080', MARKET_DB_URL='jdbc:postgresql://127.0.0.1:5432/fb_baseline',
                    MARKET_DB_USER='fb_baseline', MARKET_DB_PASSWORD='fb_baseline', PORTFOLIO_SEED_USERS='1000',

@@ -17,7 +17,7 @@ class FeaturedTest(unittest.TestCase):
                          'sustained': {'app_rss_mib': 142 + round_number,
                                        'p99_ms': 11 + round_number,
                                        'available_mib': 160 + round_number}})
-            for round_number in (1, 2) for key in suite.LABELS
+            for round_number in (1, 2) for key in suite.FOUR_CANDIDATE_STACKS
         ]
         data = dict(status='completed', protocol=suite.protocol(), candidates=runs)
         svg = suite.featured_svg(data)

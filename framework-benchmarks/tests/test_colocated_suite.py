@@ -229,6 +229,24 @@ class SuiteTest(unittest.TestCase):
             self.assertEqual((output/'report.html').read_text(), html)
             self.assertEqual(manifest.read_bytes(), original_manifest)
 
+    def test_helidon_comparison_is_opt_in_in_both_rounds(self):
+        roster = (*suite.FOUR_CANDIDATE_STACKS, 'helidon-data-jdbc')
+        bundles = {key: '/' + key for key in roster}
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp)/'helidon'
+            with self.assertRaisesRegex(ValueError, 'Expected exactly one bundle'):
+                suite.run_suite(output, bundles, 'vm', '/runs')
+            with patch.object(suite.platform, 'system', return_value='Linux'), \
+                 patch.object(suite, 'verify_guest_storage'), \
+                 patch.object(suite.runner, 'main', return_value=True) as run:
+                self.assertTrue(suite.run_suite(output, bundles, 'vm', '/runs',
+                                                helidon_comparison=True))
+            self.assertEqual(run.call_count, 10)
+            recorded = suite.regenerate(output/'suite.json')
+            self.assertEqual(recorded['protocol'], suite.protocol(config=suite.benchmark_config.STANDARD))
+            self.assertEqual([(c['round'], c['id']) for c in recorded['candidates']],
+                             [(number, key) for number in (1, 2) for key in roster])
+
     def test_v2_rounds_use_frozen_timing_and_unique_evidence(self):
         roster = ('jex-coilbase', 'quarkus-coilbase', 'spring-boot', 'micronaut-data-jdbc')
         with tempfile.TemporaryDirectory() as temp:

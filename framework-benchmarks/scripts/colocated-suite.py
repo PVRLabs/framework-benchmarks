@@ -25,9 +25,13 @@ STACKS = {
     'spring-boot': 'Spring Boot (Tomcat) + Spring JDBC + HikariCP',
 }
 FOUR_CANDIDATE_STACKS = {**STACKS, 'micronaut-data-jdbc': 'Micronaut HTTP + Data JDBC + HikariCP'}
+HELIDON_COMPARISON_STACKS = {
+    **FOUR_CANDIDATE_STACKS,
+    'helidon-data-jdbc': 'Helidon WebServer + Data JDBC + HikariCP',
+}
 PUBLIC_FIXTURE_SHA256 = 'c0aa93e19e0dead195427852c7743a5b31949e2bacc0ea1da41f9298fb94aae1'
 STACK_JARS = re.compile(r'^(?:.*\.)?(?:avaje-jex|avaje-http-api|coilbase-core|coilbase-jex|'
-                        r'HikariCP|postgresql|quarkus-rest|agroal-pool|spring-boot|'
+                        r'helidon-webserver|helidon-data-jdbc|HikariCP|postgresql|quarkus-rest|agroal-pool|spring-boot|'
                         r'spring-jdbc|tomcat-embed-core|micronaut-http-server-netty|micronaut-data-jdbc|micronaut-jdbc-hikari)-[0-9].*\.jar$')
 POSTGRES = dict(max_connections='10', superuser_reserved_connections='1', jit='off',
                 max_parallel_workers_per_gather='0', max_parallel_workers='0',
@@ -63,8 +67,10 @@ LABELS = {
     'quarkus-coilbase': 'Quarkus + Jdbi',
     'spring-boot': 'Spring Boot + JDBC',
     'micronaut-data-jdbc': 'Micronaut Data JDBC',
+    'helidon-data-jdbc': 'Helidon Data JDBC',
 }
 IMPLEMENTATIONS = {
+    'helidon-data-jdbc': HELIDON_COMPARISON_STACKS['helidon-data-jdbc'],
     'jex-coilbase': 'Jex + CoilBase + Jdbi + HikariCP',
     'quarkus-coilbase': 'Quarkus REST + CoilBase + Jdbi + Agroal',
     'spring-boot': 'Spring Boot + Spring JDBC + HikariCP',
@@ -540,13 +546,15 @@ def featured_svg(suite):
     subtitle = f'{os_name} · 1 vCPU · 512 MiB · PostgreSQL {postgres} · {runtime}'
     subtitle += f" · {settings['sustained_rate']:g} RPS sustained"
     colors = ('#176b76', '#6844a5')
-    parts = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" '
+    extra = max(0, len(keys) - 4) * 48
+    height = 760 + 2 * extra
+    parts = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 {height}" '
              'role="img" aria-labelledby="title desc">',
              '<title id="title">Framework Benchmarks</title>',
              '<desc id="desc">Readiness, application RSS, latency and guest memory headroom '
              'for each recorded run. Lower is better for readiness time, application RSS and latency. '
              'Higher is better for guest memory headroom.</desc>',
-             '<rect width="1200" height="760" fill="#f0f5fa"/>',
+             f'<rect width="1200" height="{height}" fill="#f0f5fa"/>',
              '<g font-family="Arial, Helvetica, sans-serif" fill="#12283e">',
              '<text x="36" y="58" font-size="39" font-weight="700">Framework Benchmarks</text>',
              f'<text x="36" y="94" font-size="23">{escape(subtitle)}</text>']
@@ -555,8 +563,8 @@ def featured_svg(suite):
         parts.append(f'<rect x="{x}" y="114" width="20" height="20" fill="{colors[index]}"/>'
                      f'<text x="{x+30}" y="131" font-size="20">Round {index+1}</text>')
     for index, (title, phase, metric, direction) in enumerate(metrics):
-        x, y = 36 + index % 2 * 574, 152 + index // 2 * 270
-        parts.append(f'<rect x="{x}" y="{y}" width="554" height="254" rx="12" fill="white"/>'
+        x, y = 36 + index % 2 * 574, 152 + index // 2 * (270 + extra)
+        parts.append(f'<rect x="{x}" y="{y}" width="554" height="{254 + extra}" rx="12" fill="white"/>'
                      f'<text x="{x+20}" y="{y+34}" font-size="24" font-weight="700">{title}</text>'
                      f'<text x="{x+534}" y="{y+34}" font-size="18" text-anchor="end">'
                      f'{direction} is better</text>')
@@ -573,9 +581,9 @@ def featured_svg(suite):
                              f'fill="{colors[order]}"/>'
                              f'<text x="{x+245+width:.2f}" y="{bar_y+13}" font-size="18">{value:.2f}</text>')
     parts.extend([
-        '<text x="36" y="710" font-size="19">Memory uses sampled peaks and minima. '
+        f'<text x="36" y="{710 + 2 * extra}" font-size="19">Memory uses sampled peaks and minima. '
         'p99 includes client scheduling and SSH transport.</text>',
-        '<text x="36" y="738" font-size="19">Complete application stacks. '
+        f'<text x="36" y="{738 + 2 * extra}" font-size="19">Complete application stacks. '
         'Jex and Quarkus use CoilBase for structure and persistence integration.</text>',
         '</g></svg>',
     ])
@@ -595,7 +603,8 @@ def regenerate(path, refresh=False):
           'JVM configuration hash mismatch')
     expected_settings = protocol(protocol_id.endswith('-preparation'), config=config)
     check(settings == expected_settings, 'Manifest settings differ from protocol v2')
-    roster = [(number, key) for number in range(1, settings['rounds']+1) for key in FOUR_CANDIDATE_STACKS]
+    stacks = HELIDON_COMPARISON_STACKS if suite.get('helidon_comparison') else FOUR_CANDIDATE_STACKS
+    roster = [(number, key) for number in range(1, settings['rounds']+1) for key in stacks]
     candidates = {(c.get('round'), c['id']): c for c in entries}
     check(len(entries) == len(roster) and candidates.keys() == set(roster),
           'Expected one entry per candidate in each protocol v2 round')
@@ -642,8 +651,8 @@ def verify_guest_storage(vm, guest_root):
           f'Found {filesystem or "no mount"}. Use /var/tmp/fb-runs on the Debian guest.')
 
 
-def run_suite(output, bundles, vm, guest_root, preparation=False, config_path=None, fail_fast=False):
-    stacks = FOUR_CANDIDATE_STACKS
+def run_suite(output, bundles, vm, guest_root, preparation=False, config_path=None, fail_fast=False, helidon_comparison=False):
+    stacks = HELIDON_COMPARISON_STACKS if helidon_comparison else FOUR_CANDIDATE_STACKS
     check(bundles.keys() == stacks.keys(), 'Expected exactly one bundle for each of: ' + ', '.join(stacks))
     fixture = runner.FIXTURE/'data/quotes-2026-09-30.csv'
     check(hashlib.sha256(fixture.read_bytes()).hexdigest() == PUBLIC_FIXTURE_SHA256,
@@ -665,6 +674,8 @@ def run_suite(output, bundles, vm, guest_root, preparation=False, config_path=No
     manifest = output/'suite.json'
     suite = dict(id=output.name, created_utc=datetime.now(timezone.utc).isoformat(),
                  host=host, vm=vm, protocol=settings, candidates=candidates, status='incomplete')
+    if helidon_comparison:
+        suite['helidon_comparison'] = True
     if config is not None:
         suite['configuration_sha256'] = benchmark_config.sha256(config)
     persist(manifest, suite)
@@ -729,6 +740,7 @@ def main():
     run.add_argument('--bundle', action='append', required=True, metavar='CANDIDATE=/GUEST/PATH')
     run.add_argument('--config', type=Path, help='JSON configuration for a custom experiment')
     run.add_argument('--fail-fast', action='store_true', help='Stop after the first unsuccessful candidate')
+    run.add_argument('--helidon-comparison', action='store_true', help='Include Helidon as the fifth candidate')
     run.add_argument('--preparation', action='store_true')
     report = commands.add_parser('report')
     report.add_argument('manifest', type=Path)
@@ -740,7 +752,7 @@ def main():
             report.error(str(exc))
         print(args.manifest.parent/'report.html')
         return 0
-    stacks = FOUR_CANDIDATE_STACKS
+    stacks = HELIDON_COMPARISON_STACKS if args.helidon_comparison else FOUR_CANDIDATE_STACKS
     bundles = {}
     for item in args.bundle:
         key, sep, bundle = item.partition('=')
@@ -751,7 +763,7 @@ def main():
         run.error('Expected exactly one bundle for each of: ' + ', '.join(stacks))
     try:
         return run_suite(args.output, bundles, args.vm, args.guest_run_root,
-                         args.preparation, args.config, args.fail_fast)
+                         args.preparation, args.config, args.fail_fast, args.helidon_comparison)
     except ValueError as exc:
         run.error(str(exc))
 
