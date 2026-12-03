@@ -25,7 +25,7 @@ STACKS = {
     'spring-boot': 'Spring Boot (Tomcat) + Spring JDBC + HikariCP',
 }
 FOUR_CANDIDATE_STACKS = {**STACKS, 'micronaut-data-jdbc': 'Micronaut HTTP + Data JDBC + HikariCP'}
-GO_COMPARISON_STACKS = {**FOUR_CANDIDATE_STACKS, 'go-net-http': 'Go net/http + pgxpool'}
+GO_COMPARISON_STACKS = {**STACKS, 'go-net-http': 'Go net/http + pgxpool'}
 
 PUBLIC_FIXTURE_SHA256 = 'c0aa93e19e0dead195427852c7743a5b31949e2bacc0ea1da41f9298fb94aae1'
 STACK_JARS = re.compile(r'^(?:.*\.)?(?:avaje-jex|avaje-http-api|coilbase-core|coilbase-jex|'
@@ -755,7 +755,7 @@ def main():
     run.add_argument('--config', type=Path, help='JSON configuration for a custom experiment')
     run.add_argument('--fail-fast', action='store_true', help='Stop after the first unsuccessful candidate')
     run.add_argument('--preparation', action='store_true')
-    run.add_argument('--go-comparison', action='store_true', help='Include Go as the fifth v2 candidate')
+    run.add_argument('--go-comparison', action='store_true', help='Compare Go with Jex, Quarkus and Spring Boot')
     report = commands.add_parser('report')
     report.add_argument('manifest', type=Path)
     args = parser.parse_args()

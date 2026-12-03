@@ -237,7 +237,7 @@ class SuiteTest(unittest.TestCase):
     def check_v2_rounds(self, go_comparison):
         roster = ('jex-coilbase', 'quarkus-coilbase', 'spring-boot', 'micronaut-data-jdbc')
         if go_comparison:
-            roster += ('go-net-http',)
+            roster = roster[:-1] + ('go-net-http',)
         with tempfile.TemporaryDirectory() as temp:
             output = Path(temp)/'v1'
             expected = [(number, key) for number in (1, 2) for key in roster]
