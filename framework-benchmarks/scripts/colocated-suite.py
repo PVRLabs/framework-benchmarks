@@ -25,6 +25,8 @@ STACKS = {
     'spring-boot': 'Spring Boot (Tomcat) + Spring JDBC + HikariCP',
 }
 FOUR_CANDIDATE_STACKS = {**STACKS, 'micronaut-data-jdbc': 'Micronaut HTTP + Data JDBC + HikariCP'}
+GO_COMPARISON_STACKS = {**FOUR_CANDIDATE_STACKS, 'go-net-http': 'Go net/http + pgxpool'}
+
 PUBLIC_FIXTURE_SHA256 = 'c0aa93e19e0dead195427852c7743a5b31949e2bacc0ea1da41f9298fb94aae1'
 STACK_JARS = re.compile(r'^(?:.*\.)?(?:avaje-jex|avaje-http-api|coilbase-core|coilbase-jex|'
                         r'HikariCP|postgresql|quarkus-rest|agroal-pool|spring-boot|'
@@ -63,8 +65,10 @@ LABELS = {
     'quarkus-coilbase': 'Quarkus + Jdbi',
     'spring-boot': 'Spring Boot + JDBC',
     'micronaut-data-jdbc': 'Micronaut Data JDBC',
+    'go-net-http': 'Go net/http',
 }
 IMPLEMENTATIONS = {
+    'go-net-http': GO_COMPARISON_STACKS['go-net-http'],
     'jex-coilbase': 'Jex + CoilBase + Jdbi + HikariCP',
     'quarkus-coilbase': 'Quarkus REST + CoilBase + Jdbi + Agroal',
     'spring-boot': 'Spring Boot + Spring JDBC + HikariCP',
@@ -250,33 +254,46 @@ def inspect_candidate(root, candidate, settings):
         runtime['VM'] = f"{vm['vmType']}, {vm['cpus']} vCPU, {vm['memory']/1024**2:g} MiB allocated"
         runtime['Guest memory'] = next(line.strip() for line in guest_env if line.startswith('Mem:'))
         runtime['Guest swap'] = next(line.strip() for line in guest_env if line.startswith('Swap:'))
-        runtime['JDK'] = (guest/'java.txt').read_text().strip()
         settings_rows = (line.split('|') for line in (guest/'postgres-settings.txt').read_text().splitlines())
         pg = {row[0].strip(): ' '.join(part.strip() for part in row[1:3] if part.strip())
               for row in settings_rows if len(row) == 4}
         runtime['PostgreSQL'] = pg['server_version']
         info = summary()
-        runtime['JVM flags'] = ' '.join(info['flags'])
+        go = candidate['id'] == 'go-net-http'
         launch = read_json(guest/'launch.json')
-        runtime['Java launch'] = ' '.join(launch['command'])
-        artifacts = (run/'environment/artifacts.txt').read_text().splitlines()
-        runtime['Stack JARs'] = ', '.join(sorted(jar for line in artifacts if '  ./' in line
-                                               for jar in [Path(line.split('  ', 1)[1]).name]
-                                               if STACK_JARS.fullmatch(jar)))
+        if go:
+            runtime['Go build'] = (guest/'go-build.txt').read_text().strip()
+            runtime['Go launch'] = ' '.join(launch['command'])
+            check(runtime['Go build'].startswith('go	go')
+                  and 'github.com/jackc/pgx/v5' in runtime['Go build'], 'Go build metadata is missing')
+            check(launch['command'] == [str(Path(candidate['bundle'])/'fb-go-http')],
+                  'Unexpected Go launch')
+            check(any(Path(name) == Path('fb-go-http')
+                      for name in artifact_hashes(run/'environment/artifacts.txt')),
+                  'Go binary hash is missing')
+        else:
+            runtime['JDK'] = (guest/'java.txt').read_text().strip()
+            runtime['JVM flags'] = ' '.join(info['flags'])
+            runtime['Java launch'] = ' '.join(launch['command'])
+            artifacts = (run/'environment/artifacts.txt').read_text().splitlines()
+            runtime['Stack JARs'] = ', '.join(sorted(jar for line in artifacts if '  ./' in line
+                                                   for jar in [Path(line.split('  ', 1)[1]).name]
+                                                   if STACK_JARS.fullmatch(jar)))
         check(vm['vmType'] == 'qemu' and vm['cpus'] == 1 and vm['memory'] == 512*1024**2
               and any('KVM' in line for line in guest_env if line.startswith('Hypervisor vendor:'))
               and runtime['Guest swap'].split()[1:] == ['0', '0', '0'], 'Unexpected guest configuration')
-        custom = settings['id'].startswith('v2-custom')
-        if not custom:
-            check(runtime['JDK'].startswith('openjdk version "27"'), 'Unexpected JDK')
-        if 'jdk_build' in settings:
-            build = settings['jdk_build']
-            matches = (re.search(r'\bbuild ' + re.escape(build) + r'(?=[,)])', runtime['JDK'])
-                       if custom else f'build {build})' in runtime['JDK'])
-            check(matches, 'Unexpected JDK build')
-        if 'java_executable' in settings:
-            check(launch['command'][:1+len(settings['jvm'])] ==
-                  [settings['java_executable'], *settings['jvm']], 'Java launch differs from the suite configuration')
+        if not go:
+            custom = settings['id'].startswith('v2-custom')
+            if not custom:
+                check(runtime['JDK'].startswith('openjdk version "27"'), 'Unexpected JDK')
+            if 'jdk_build' in settings:
+                build = settings['jdk_build']
+                matches = (re.search(r'\bbuild ' + re.escape(build) + r'(?=[,)])', runtime['JDK'])
+                           if custom else f'build {build})' in runtime['JDK'])
+                check(matches, 'Unexpected JDK build')
+            if 'java_executable' in settings:
+                check(launch['command'][:1+len(settings['jvm'])] ==
+                      [settings['java_executable'], *settings['jvm']], 'Java launch differs from the suite configuration')
         check(pg['server_version'].startswith('18.'), 'Unexpected PostgreSQL major version')
         if 'fixture_sha256' in settings:
             check(pg['server_version'].split()[0] == settings['postgres_version'], 'Unexpected PostgreSQL version')
@@ -287,12 +304,13 @@ def inspect_candidate(root, candidate, settings):
                   'Invalid fixture or workload hash inventory')
         check(all(pg[key] == value for key, value in settings['postgres'].items()),
               'PostgreSQL settings differ from the suite protocol')
-        check(info['flags'] == settings['jvm'], 'JVM flags differ from the suite protocol')
+        check(info['flags'] == ([] if go else settings['jvm']), 'JVM flags differ from the suite protocol')
         check(info['stabilize_seconds'] == settings['stabilize_seconds'], 'Stabilization mismatch')
         check(launch['environment']['PORTFOLIO_SEED_USERS'] == str(settings['users'])
               and launch['environment']['MARKET_POLL_INTERVAL_MS'] ==
               str(settings['quote_poll_seconds']*1000), 'Fixture configuration mismatch')
-        check(runtime['Stack JARs'], 'Stack runtime artifacts are missing')
+        if not go:
+            check(runtime['Stack JARs'], 'Stack runtime artifacts are missing')
         (run/'environment/complete.txt').stat()
         compatible = True
         check(info['status'] == 'completed' and info['postgres_stopped'] is True
@@ -455,12 +473,14 @@ when independently verified. Charts include completed phases with verified envir
         if 'round' in candidate:
             heading += f" · Round {candidate['round']}"
         parts.append(f'<h3>{esc(heading)}</h3><p>{esc(candidate["status"])} · {directory}</p>')
-        for name in ('Host', 'Guest', 'VM', 'Guest memory', 'Guest swap', 'JDK', 'PostgreSQL',
-                     'JVM flags', 'Java launch', 'Stack JARs'):
+        go = candidate['id'] == 'go-net-http'
+        runtime_names = ('Go build', 'Go launch') if go else ('JDK', 'JVM flags', 'Java launch', 'Stack JARs')
+        for name in ('Host', 'Guest', 'VM', 'Guest memory', 'Guest swap', 'PostgreSQL', *runtime_names):
             parts.append(f'<p><strong>{name}</strong><br>{display(candidate["runtime"].get(name))}</p>')
         links = []
         sources = [('environment/artifacts.txt', 'Bundle hashes'),
                    ('guest/postgres-settings.txt', 'Effective PostgreSQL settings'),
+                   ('guest/go-build.txt', 'Go build metadata') if go else
                    ('guest/effective-jvm-flags.txt', 'Effective JVM flags'),
                    ('guest/samples.jsonl', 'Guest samples'),
                    ('load.json', 'Sustained slot observations')]
@@ -537,6 +557,8 @@ def featured_svg(suite):
     rounds = settings.get('rounds', 1)
     runtime = (f"Custom experiment · {suite['configuration_sha256'][:12]}"
                if settings['id'] == 'v2-custom' else 'HotSpot 27')
+    if suite.get('go_comparison'):
+        runtime += ' and Go'
     subtitle = f'{os_name} · 1 vCPU · 512 MiB · PostgreSQL {postgres} · {runtime}'
     subtitle += f" · {settings['sustained_rate']:g} RPS sustained"
     colors = ('#176b76', '#6844a5')
@@ -562,7 +584,7 @@ def featured_svg(suite):
                      f'{direction} is better</text>')
         scale = max(run['phases'][phase][metric] for run in runs) or 1
         for row, key in enumerate(keys):
-            top = y + 52 + row * 48
+            top = y + 52 + row * (39 if len(keys) == 5 else 48)
             parts.append(f'<text x="{x+20}" y="{top+22}" font-size="20">{LABELS[key]}</text>')
             for run in (run for run in runs if run['id'] == key):
                 value = run['phases'][phase][metric]
@@ -595,7 +617,8 @@ def regenerate(path, refresh=False):
           'JVM configuration hash mismatch')
     expected_settings = protocol(protocol_id.endswith('-preparation'), config=config)
     check(settings == expected_settings, 'Manifest settings differ from protocol v2')
-    roster = [(number, key) for number in range(1, settings['rounds']+1) for key in FOUR_CANDIDATE_STACKS]
+    stacks = GO_COMPARISON_STACKS if suite.get('go_comparison') else FOUR_CANDIDATE_STACKS
+    roster = [(number, key) for number in range(1, settings['rounds']+1) for key in stacks]
     candidates = {(c.get('round'), c['id']): c for c in entries}
     check(len(entries) == len(roster) and candidates.keys() == set(roster),
           'Expected one entry per candidate in each protocol v2 round')
@@ -642,8 +665,8 @@ def verify_guest_storage(vm, guest_root):
           f'Found {filesystem or "no mount"}. Use /var/tmp/fb-runs on the Debian guest.')
 
 
-def run_suite(output, bundles, vm, guest_root, preparation=False, config_path=None, fail_fast=False):
-    stacks = FOUR_CANDIDATE_STACKS
+def run_suite(output, bundles, vm, guest_root, preparation=False, config_path=None, fail_fast=False, go_comparison=False):
+    stacks = GO_COMPARISON_STACKS if go_comparison else FOUR_CANDIDATE_STACKS
     check(bundles.keys() == stacks.keys(), 'Expected exactly one bundle for each of: ' + ', '.join(stacks))
     fixture = runner.FIXTURE/'data/quotes-2026-09-30.csv'
     check(hashlib.sha256(fixture.read_bytes()).hexdigest() == PUBLIC_FIXTURE_SHA256,
@@ -667,6 +690,8 @@ def run_suite(output, bundles, vm, guest_root, preparation=False, config_path=No
                  host=host, vm=vm, protocol=settings, candidates=candidates, status='incomplete')
     if config is not None:
         suite['configuration_sha256'] = benchmark_config.sha256(config)
+    if go_comparison:
+        suite['go_comparison'] = True
     persist(manifest, suite)
 
     def interrupted(signum, frame):
@@ -730,6 +755,7 @@ def main():
     run.add_argument('--config', type=Path, help='JSON configuration for a custom experiment')
     run.add_argument('--fail-fast', action='store_true', help='Stop after the first unsuccessful candidate')
     run.add_argument('--preparation', action='store_true')
+    run.add_argument('--go-comparison', action='store_true', help='Include Go as the fifth v2 candidate')
     report = commands.add_parser('report')
     report.add_argument('manifest', type=Path)
     args = parser.parse_args()
@@ -740,7 +766,7 @@ def main():
             report.error(str(exc))
         print(args.manifest.parent/'report.html')
         return 0
-    stacks = FOUR_CANDIDATE_STACKS
+    stacks = GO_COMPARISON_STACKS if args.go_comparison else FOUR_CANDIDATE_STACKS
     bundles = {}
     for item in args.bundle:
         key, sep, bundle = item.partition('=')
@@ -751,7 +777,7 @@ def main():
         run.error('Expected exactly one bundle for each of: ' + ', '.join(stacks))
     try:
         return run_suite(args.output, bundles, args.vm, args.guest_run_root,
-                         args.preparation, args.config, args.fail_fast)
+                         args.preparation, args.config, args.fail_fast, args.go_comparison)
     except ValueError as exc:
         run.error(str(exc))
 

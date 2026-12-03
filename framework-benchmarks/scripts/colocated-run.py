@@ -237,7 +237,7 @@ def main(argv=None, *, jvm_config=STANDARD):
     p.add_argument('--output',type=Path,required=True)
     p.add_argument('--guest-run-root', default='/tmp/fb-runs',
                    help='guest directory under which run evidence is created')
-    p.add_argument('--candidate',default='jex-coilbase',choices=['jex-coilbase','quarkus-coilbase','spring-boot', 'micronaut-data-jdbc'])
+    p.add_argument('--candidate',default='jex-coilbase',choices=['jex-coilbase','quarkus-coilbase','spring-boot', 'micronaut-data-jdbc', 'go-net-http'])
     p.add_argument('--failure-probe',action='store_true',help='deliberately unreachable fixture; readiness must fail')
     p.add_argument('--preparation',action='store_true')
     load = p.add_mutually_exclusive_group()

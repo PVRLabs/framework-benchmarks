@@ -230,7 +230,14 @@ class SuiteTest(unittest.TestCase):
             self.assertEqual(manifest.read_bytes(), original_manifest)
 
     def test_v2_rounds_use_frozen_timing_and_unique_evidence(self):
+        for go_comparison in (False, True):
+            with self.subTest(go_comparison=go_comparison):
+                self.check_v2_rounds(go_comparison)
+
+    def check_v2_rounds(self, go_comparison):
         roster = ('jex-coilbase', 'quarkus-coilbase', 'spring-boot', 'micronaut-data-jdbc')
+        if go_comparison:
+            roster += ('go-net-http',)
         with tempfile.TemporaryDirectory() as temp:
             output = Path(temp)/'v1'
             expected = [(number, key) for number in (1, 2) for key in roster]
@@ -255,7 +262,7 @@ class SuiteTest(unittest.TestCase):
                  patch.object(suite.benchmark_config, 'load', return_value=suite.benchmark_config.STANDARD), \
                  patch.object(suite, 'verify_guest_storage') as verify_storage:
                 self.assertTrue(suite.run_suite(output, {key: '/'+key for key in roster},
-                                                'vm', '/runs'))
+                                                'vm', '/runs', go_comparison=go_comparison))
             verify_storage.assert_called_once_with('vm', '/runs')
             self.assertEqual(calls, [(f'round-{number:02d}', key) for number, key in expected])
             manifest = output/'suite.json'
