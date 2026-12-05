@@ -48,6 +48,16 @@ The [experiment results and evidence](https://github.com/PVRLabs/framework-bench
 include the method, all five candidates and limitations. The maintained default
 v2 comparison remains the four reference stacks.
 
+### Go comparison
+
+All four candidates ran sequentially in two rounds of the same suite on one Debian 13 VM with one vCPU, 512 MiB RAM, no swap and colocated PostgreSQL 18.7. Each sustained 100 requests per second for 185 seconds. All eight runs completed their 18,500 scheduled requests without errors, timeouts or unsent requests.
+
+![Go and Java readiness, peak application RSS, sustained p99 and guest memory headroom across both rounds.](go-comparison.svg)
+
+Go reached readiness in 0.47 seconds on average and peaked at 16.04 MiB of app RSS, compared with 4.93–11.12 seconds and 154.00–228.93 MiB for the Java stacks. The latency and CPU differences were smaller. Go averaged 7.49 ms p99 versus 8.87–9.93 ms for Java. The guest spent about one-third of the sustained window outside CPU idle across all four stacks. The suite compares application stacks at a fixed load. Maximum throughput was outside its scope.
+
+[Go experiment branch](https://github.com/PVRLabs/framework-benchmarks/tree/experiment-go) · [Curated evidence](https://github.com/PVRLabs/framework-benchmarks/tree/experiment-go/framework-benchmarks/evidence/go-comparison) · [PVR Labs write-up](https://pvrlabs.xyz/java-performance/experiments/go-comparison-512mib.html)
+
 ## Community experiments
 
 Community results are welcome. A contribution can be linked here when it
