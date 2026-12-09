@@ -3,8 +3,9 @@
 <desc id="desc">Readiness, application RSS, latency and guest memory headroom for each recorded run. Lower is better for readiness time, application RSS and latency. Higher is better for guest memory headroom.</desc>
 <rect width="1200" height="760" fill="#f0f5fa"/>
 <g font-family="Arial, Helvetica, sans-serif" fill="#12283e">
-<text x="36" y="58" font-size="39" font-weight="700">Framework Benchmarks</text>
-<text x="36" y="94" font-size="23">Debian 13 · 1 vCPU · 512 MiB · PostgreSQL 18.7 · HotSpot 27 and Go · 100 RPS sustained</text>
+<g transform="translate(36 24)" aria-hidden="true"><path d="M24 2v10 M38 2v10 M52 2v10 M24 64v10 M38 64v10 M52 64v10 M2 24h10 M2 38h10 M2 52h10 M64 24h10 M64 38h10 M64 52h10" stroke="#12283e" stroke-width="4" stroke-linecap="round"/><rect x="8" y="8" width="60" height="60" rx="8" fill="#12283e"/><rect x="13" y="13" width="50" height="50" rx="5" fill="none" stroke="#85c5cb" stroke-opacity=".7"/><text x="19" y="45" font-size="33" font-weight="700" fill="#ffffff">1</text><g fill="#85c5cb"><rect x="39" y="37" width="5" height="8" rx="1"/><rect x="46" y="32" width="5" height="13" rx="1"/><rect x="53" y="26" width="5" height="19" rx="1"/><text x="38" y="58" text-anchor="middle" font-size="14" font-weight="700">vCPU</text></g></g>
+<text x="128" y="58" font-size="39" font-weight="700">Framework Benchmarks</text>
+<text x="128" y="94" font-size="23">Debian 13 · 1 vCPU · 512 MiB · PostgreSQL 18.7 · HotSpot 27 and Go · 100 RPS sustained</text>
 <rect x="36" y="114" width="20" height="20" fill="#176b76"/><text x="66" y="131" font-size="20">Round 1</text>
 <rect x="181" y="114" width="20" height="20" fill="#6844a5"/><text x="211" y="131" font-size="20">Round 2</text>
 <rect x="36" y="152" width="554" height="254" rx="12" fill="white"/><text x="56" y="186" font-size="24" font-weight="700">App readiness (s)</text><text x="570" y="186" font-size="18" text-anchor="end">lower is better</text>
@@ -59,6 +60,7 @@
 <text x="630" y="640" font-size="20">Go net/http</text>
 <rect x="848" y="618" width="229.00" height="14" fill="#176b76"/><text x="1084.00" y="631" font-size="18">310.23</text>
 <rect x="848" y="638" width="228.38" height="14" fill="#6844a5"/><text x="1083.38" y="651" font-size="18">309.39</text>
-<text x="36" y="710" font-size="19">Memory uses sampled peaks and minima. p99 includes client scheduling and SSH transport.</text>
+<text x="36" y="710" font-size="19" textLength="780.46" lengthAdjust="spacingAndGlyphs">Memory uses sampled peaks and minima. p99 includes client scheduling and SSH transport.</text>
 <text x="36" y="738" font-size="19">Complete application stacks. Jex and Quarkus use CoilBase for structure and persistence integration.</text>
+<text x="1164" y="710" text-anchor="end" font-size="16" fill-opacity=".8" textLength="321.91" lengthAdjust="spacingAndGlyphs">github.com/PVRLabs/framework-benchmarks</text>
 </g></svg>
