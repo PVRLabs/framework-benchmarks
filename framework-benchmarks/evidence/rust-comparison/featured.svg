@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" role="img" aria-labelledby="title desc">
+<title id="title">Framework Benchmarks</title>
+<desc id="desc">Readiness, application RSS, latency and guest memory headroom for each recorded run. Lower is better for readiness time, application RSS and latency. Higher is better for guest memory headroom.</desc>
+<rect width="1200" height="760" fill="#f0f5fa"/>
+<g font-family="Arial, Helvetica, sans-serif" fill="#12283e">
+<text x="36" y="58" font-size="39" font-weight="700">Framework Benchmarks</text>
+<text x="36" y="94" font-size="23">Debian 13 · 1 vCPU · 512 MiB · PostgreSQL 18.7 · HotSpot 27, Go and Rust · 100 RPS sustained</text>
+<rect x="36" y="114" width="20" height="20" fill="#176b76"/><text x="66" y="131" font-size="20">Round 1</text>
+<rect x="181" y="114" width="20" height="20" fill="#6844a5"/><text x="211" y="131" font-size="20">Round 2</text>
+<rect x="36" y="152" width="554" height="254" rx="12" fill="white"/><text x="56" y="186" font-size="24" font-weight="700">App readiness (s)</text><text x="570" y="186" font-size="18" text-anchor="end">lower is better</text>
+<text x="56" y="226" font-size="20">Jex + Jdbi</text>
+<rect x="274" y="204" width="97.38" height="14" fill="#176b76"/><text x="378.38" y="217" font-size="18">4.38</text>
+<rect x="274" y="224" width="96.59" height="14" fill="#6844a5"/><text x="377.59" y="237" font-size="18">4.35</text>
+<text x="56" y="274" font-size="20">Spring Boot + JDBC</text>
+<rect x="274" y="252" width="226.52" height="14" fill="#176b76"/><text x="507.52" y="265" font-size="18">10.20</text>
+<rect x="274" y="272" width="229.00" height="14" fill="#6844a5"/><text x="510.00" y="285" font-size="18">10.31</text>
+<text x="56" y="322" font-size="20">Go net/http</text>
+<rect x="274" y="300" width="10.57" height="14" fill="#176b76"/><text x="291.57" y="313" font-size="18">0.48</text>
+<rect x="274" y="320" width="10.39" height="14" fill="#6844a5"/><text x="291.39" y="333" font-size="18">0.47</text>
+<text x="56" y="370" font-size="20">Rust Axum + SQLx</text>
+<rect x="274" y="348" width="8.45" height="14" fill="#176b76"/><text x="289.45" y="361" font-size="18">0.38</text>
+<rect x="274" y="368" width="8.31" height="14" fill="#6844a5"/><text x="289.31" y="381" font-size="18">0.37</text>
+<rect x="610" y="152" width="554" height="254" rx="12" fill="white"/><text x="630" y="186" font-size="24" font-weight="700">Sampled peak app RSS (MiB)</text><text x="1144" y="186" font-size="18" text-anchor="end">lower is better</text>
+<text x="630" y="226" font-size="20">Jex + Jdbi</text>
+<rect x="848" y="204" width="165.31" height="14" fill="#176b76"/><text x="1020.31" y="217" font-size="18">164.05</text>
+<rect x="848" y="224" width="152.34" height="14" fill="#6844a5"/><text x="1007.34" y="237" font-size="18">151.18</text>
+<text x="630" y="274" font-size="20">Spring Boot + JDBC</text>
+<rect x="848" y="252" width="228.33" height="14" fill="#176b76"/><text x="1083.33" y="265" font-size="18">226.59</text>
+<rect x="848" y="272" width="229.00" height="14" fill="#6844a5"/><text x="1084.00" y="285" font-size="18">227.26</text>
+<text x="630" y="322" font-size="20">Go net/http</text>
+<rect x="848" y="300" width="16.13" height="14" fill="#176b76"/><text x="871.13" y="313" font-size="18">16.00</text>
+<rect x="848" y="320" width="15.86" height="14" fill="#6844a5"/><text x="870.86" y="333" font-size="18">15.74</text>
+<text x="630" y="370" font-size="20">Rust Axum + SQLx</text>
+<rect x="848" y="348" width="6.27" height="14" fill="#176b76"/><text x="861.27" y="361" font-size="18">6.22</text>
+<rect x="848" y="368" width="6.24" height="14" fill="#6844a5"/><text x="861.24" y="381" font-size="18">6.20</text>
+<rect x="36" y="422" width="554" height="254" rx="12" fill="white"/><text x="56" y="456" font-size="24" font-weight="700">Sustained p99 latency (ms)</text><text x="570" y="456" font-size="18" text-anchor="end">lower is better</text>
+<text x="56" y="496" font-size="20">Jex + Jdbi</text>
+<rect x="274" y="474" width="188.05" height="14" fill="#176b76"/><text x="469.05" y="487" font-size="18">7.83</text>
+<rect x="274" y="494" width="189.94" height="14" fill="#6844a5"/><text x="470.94" y="507" font-size="18">7.91</text>
+<text x="56" y="544" font-size="20">Spring Boot + JDBC</text>
+<rect x="274" y="522" width="225.43" height="14" fill="#176b76"/><text x="506.43" y="535" font-size="18">9.38</text>
+<rect x="274" y="542" width="229.00" height="14" fill="#6844a5"/><text x="510.00" y="555" font-size="18">9.53</text>
+<text x="56" y="592" font-size="20">Go net/http</text>
+<rect x="274" y="570" width="180.77" height="14" fill="#176b76"/><text x="461.77" y="583" font-size="18">7.52</text>
+<rect x="274" y="590" width="176.78" height="14" fill="#6844a5"/><text x="457.78" y="603" font-size="18">7.36</text>
+<text x="56" y="640" font-size="20">Rust Axum + SQLx</text>
+<rect x="274" y="618" width="170.09" height="14" fill="#176b76"/><text x="451.09" y="631" font-size="18">7.08</text>
+<rect x="274" y="638" width="170.42" height="14" fill="#6844a5"/><text x="451.42" y="651" font-size="18">7.09</text>
+<rect x="610" y="422" width="554" height="254" rx="12" fill="white"/><text x="630" y="456" font-size="24" font-weight="700">Min guest MemAvailable (MiB)</text><text x="1144" y="456" font-size="18" text-anchor="end">higher is better</text>
+<text x="630" y="496" font-size="20">Jex + Jdbi</text>
+<rect x="848" y="474" width="122.37" height="14" fill="#176b76"/><text x="977.37" y="487" font-size="18">167.54</text>
+<rect x="848" y="494" width="132.51" height="14" fill="#6844a5"/><text x="987.51" y="507" font-size="18">181.43</text>
+<text x="630" y="544" font-size="20">Spring Boot + JDBC</text>
+<rect x="848" y="522" width="76.69" height="14" fill="#176b76"/><text x="931.69" y="535" font-size="18">105.01</text>
+<rect x="848" y="542" width="75.63" height="14" fill="#6844a5"/><text x="930.63" y="555" font-size="18">103.55</text>
+<text x="630" y="592" font-size="20">Go net/http</text>
+<rect x="848" y="570" width="228.87" height="14" fill="#176b76"/><text x="1083.87" y="583" font-size="18">313.36</text>
+<rect x="848" y="590" width="225.75" height="14" fill="#6844a5"/><text x="1080.75" y="603" font-size="18">309.09</text>
+<text x="630" y="640" font-size="20">Rust Axum + SQLx</text>
+<rect x="848" y="618" width="229.00" height="14" fill="#176b76"/><text x="1084.00" y="631" font-size="18">313.54</text>
+<rect x="848" y="638" width="228.18" height="14" fill="#6844a5"/><text x="1083.18" y="651" font-size="18">312.41</text>
+<text x="36" y="710" font-size="19">Memory uses sampled peaks and minima. p99 includes client scheduling and SSH transport.</text>
+<text x="36" y="738" font-size="19">Complete application stacks. Jex uses CoilBase for structure and persistence integration.</text>
+</g></svg>
