@@ -681,6 +681,52 @@ def featured_svg(suite):
     return '\n'.join(parts) + '\n'
 
 
+def featured_overview_svg(suite):
+    """Add a two-round mean RSS summary above the full v3 comparison chart."""
+    chart = featured_svg(suite)
+    if chart is None:
+        return None
+    names = {
+        'rust-axum': 'Rust + Axum',
+        'go-net-http': 'Go + net/http',
+        'jex-coilbase': 'Jex + Jdbi',
+        'spring-boot': 'Spring Boot + JDBC',
+    }
+    if suite['protocol']['id'] != 'v3' or {run['id'] for run in suite['candidates']} != names.keys():
+        raise ValueError('Expected the completed four-candidate v3 comparison')
+    parts = [
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 974" '
+        'role="img" aria-labelledby="overview-title overview-description">',
+        '<title id="overview-title">Featured benchmark - v3: Rust, Go and Java</title>',
+        '<desc id="overview-description">Mean peak application RSS at 100 RPS and the full '
+        'two-round comparison of readiness, memory and latency.</desc>',
+        '<rect width="1200" height="974" fill="#f0f5fa"/>',
+        '<g font-family="Arial, Helvetica, sans-serif" fill="#12283e">',
+        '<text x="36" y="48" font-size="35" font-weight="700">Featured benchmark - v3: Rust, Go and Java</text>',
+        '<text x="36" y="83" font-size="23">Peak application RSS at 100 RPS</text>',
+    ]
+    for index, (candidate, name) in enumerate(names.items()):
+        values = [run['phases']['sustained']['app_rss_mib']
+                  for run in suite['candidates'] if run['id'] == candidate]
+        if len(values) != 2:
+            raise ValueError('Expected two runs per v3 candidate')
+        x = 36 + index * 286
+        parts.extend([
+            f'<rect x="{x}" y="100" width="270" height="74" rx="12" fill="white"/>',
+            f'<text x="{x+16}" y="128" font-size="20">{name}</text>',
+            f'<text x="{x+16}" y="157" font-size="24" font-weight="700">{sum(values)/len(values):.1f} MiB</text>',
+        ])
+    parts.extend([
+        '<text x="36" y="203" font-size="19">512 MiB VM, 1 vCPU, colocated PostgreSQL 18.7, '
+        'TLS disabled. Averages across two rounds.</text>',
+        '</g>',
+        '<svg y="214" width="1200" height="760" viewBox="0 0 1200 760" aria-labelledby="title desc">',
+        chart.split('\n', 1)[1].rstrip(),
+        '</svg>',
+    ])
+    return '\n'.join(parts) + '\n'
+
+
 def regenerate(path, refresh=False):
     suite = read_json(path)
     entries = suite['candidates']

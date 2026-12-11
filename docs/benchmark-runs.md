@@ -1,7 +1,7 @@
 # Benchmark runs and experiments
 
 This page collects reference results, historical comparisons and community
-experiments. The [v2 reference benchmark](../README.md#featured-benchmark--v2)
+experiments. The [v2 reference benchmark](../README.md#historical-benchmark---v2-java-reference-comparison)
 is the current maintained comparison. Runs on different hardware, with different
 workloads or with different configurations are not directly comparable.
 

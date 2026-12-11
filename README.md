@@ -6,7 +6,15 @@ memory consumption, throughput, and latency with equivalent applications, shared
 workloads, and documented environments. Correctness checks establish comparable
 behavior before measurement.
 
-## Reference candidates
+## Featured benchmark - v3: Rust, Go and Java
+
+![v3 Rust, Go and Java benchmark. Mean peak application RSS at 100 RPS was 6.2 MiB for Rust, 15.9 MiB for Go, 157.6 MiB for Jex, and 226.9 MiB for Spring Boot. The chart also shows the full two-round results.](docs/featured-v3.svg)
+
+[Published Rust comparison evidence](framework-benchmarks/evidence/rust-comparison/README.md)
+
+## Historical benchmark - v2: Java reference comparison
+
+### Reference candidates
 
 - [Jex + Jdbi](framework-benchmarks/jex-coilbase/README.md)
 - [Quarkus + Jdbi](framework-benchmarks/quarkus-coilbase/README.md)
@@ -28,7 +36,7 @@ access, transactions, and background processing.
 All four use the same PostgreSQL schema, correctness contract, and public
 synthetic replay. See the [v2 suite guide](framework-benchmarks/suite-v2.md).
 
-## Featured benchmark — v2
+### Measured results
 
 The reference comparison ran two rounds on a Debian 13 QEMU/KVM guest on an
 AMD Ryzen 7 4700U Linux host. The guest had one vCPU, 512 MiB RAM and no swap.
@@ -126,7 +134,11 @@ and infrastructure captures unrelated to report regeneration were omitted.
 
 ## Building and verifying
 
-Run commands from the checkout root. Build with JDK 25 and Maven 3.9:
+Run commands from the checkout root. For native Linux executables, follow the
+[Rust build and verification instructions](framework-benchmarks/rust-axum/README.md)
+and the [Go build and verification instructions](framework-benchmarks/go-net-http/README.md).
+
+Build the Java candidates with JDK 25 and Maven 3.9:
 
 ```sh
 mvn -B -f market-replay-portfolio/app/pom.xml package
@@ -194,17 +206,46 @@ tools/vm.sh exec fb-debian-v1 sudo systemctl stop postgresql@18-main
 
 ### Benchmark execution
 
-Use the [v2 suite guide](framework-benchmarks/suite-v2.md) to prepare and run all
-four candidates on a dedicated Linux QEMU/KVM host. Keep new work under fresh
-paths in `work/`. See [Customize JVM settings](framework-benchmarks/custom-runs.md)
-to compare JVM configurations. The pre-release suite and report are archived under
+The [v2 suite guide](framework-benchmarks/suite-v2.md) covers the shared
+guest setup, bundle layout, and deployment steps. For v3, prepare the Jex,
+Spring Boot, Go, and Rust bundles with the shared guest runner and preflight
+script. Use a dedicated Linux QEMU/KVM host and a fresh disk-backed guest
+release directory. Configure PostgreSQL with `ssl=off` for v3, verify it with
+`SHOW ssl;` immediately before measurement, then stop the cluster for the
+suite's normal baseline.
+
+With the four bundles staged under `/var/tmp/fb-v3-review`, run:
+
+```sh
+python3 framework-benchmarks/scripts/colocated-suite.py run \
+  --protocol v3 --rust-comparison --vm fb-debian-v1 \
+  --guest-run-root /var/tmp/fb-runs --output work/v3-measurement \
+  --bundle jex-coilbase=/var/tmp/fb-v3-review/jex-coilbase \
+  --bundle spring-boot=/var/tmp/fb-v3-review/spring-boot \
+  --bundle go-net-http=/var/tmp/fb-v3-review/go-net-http \
+  --bundle rust-axum=/var/tmp/fb-v3-review/rust-axum
+```
+
+The command runs both rounds in one suite. Use a fresh output directory for
+each execution. To reproduce historical v2 results on a guest reused from v3,
+restore its original PostgreSQL TLS configuration and use `SHOW ssl;` to verify
+`on` before measurement. The v2 runner does not enforce the SSL setting. See
+the [v2 suite guide](framework-benchmarks/suite-v2.md#restore-postgresql-tls-after-v3)
+for the restore procedure and [Customize JVM settings](framework-benchmarks/custom-runs.md)
+to compare JVM configurations.
+
+### Regenerate reports
+
+The current runner regenerates v2 and v3 reports from a suite manifest and
+its retained run captures:
+
+```sh
+python3 framework-benchmarks/scripts/colocated-suite.py report work/v3-measurement/suite.json
+```
+
+Use the `benchmark-v1` tag to regenerate historical v1 reports. The
+pre-release suite and report are archived in
 `framework-benchmarks/evidence/v1-accepted/`.
-
-### Regenerate the published v1 report
-
-Use the implementation at the `benchmark-v1` tag to regenerate historical v1
-reports. The current runner handles v2 evidence only. The historical
-published report and v1 chart remain available in the repository.
 
 ## Published runs and experiments
 

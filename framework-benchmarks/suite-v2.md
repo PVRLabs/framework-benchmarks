@@ -113,6 +113,25 @@ against the started guest. This installs a persistent disk-backed `/tmp` on
 the 512 MiB guest and verifies it after a cold boot. The helper accepts the
 name of your benchmark VM if it differs.
 
+## Restore PostgreSQL TLS after v3
+
+When reusing a v3 guest for historical v2 reproduction, restore the original
+PostgreSQL TLS configuration before preparation or measurement. If v3 set
+`ssl=off` with `ALTER SYSTEM` and the original TLS settings are still present
+in the base configuration, start PostgreSQL and clear the override:
+
+```sh
+tools/vm.sh exec fb-debian-v1 sudo systemctl start postgresql@18-main
+tools/vm.sh exec fb-debian-v1 sudo -u postgres psql -X -v ON_ERROR_STOP=1 -d postgres -c 'ALTER SYSTEM RESET ssl;'
+tools/vm.sh exec fb-debian-v1 sudo systemctl restart postgresql@18-main
+tools/vm.sh exec fb-debian-v1 sudo -u postgres psql -X -At -d postgres -c 'SHOW ssl;'
+tools/vm.sh exec fb-debian-v1 sudo systemctl stop postgresql@18-main
+```
+
+If TLS was changed in the base configuration, restore the original settings
+there and perform the same restart and verification. Proceed only when
+`SHOW ssl` returns `on`. The v2 runner does not enforce this setting.
+
 ## Run after review
 
 The suite reads [the JVM defaults](config-v2.json) when run without
