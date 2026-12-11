@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1000" role="img" aria-labelledby="title desc">
+<title id="title">Helidon comparison across two rounds</title>
+<desc id="desc">Grouped bars show readiness time, sustained p99 latency and peak application RSS for five frameworks across two rounds. All bars start at zero; lower is better for each metric.</desc>
+<rect width="1200" height="1000" fill="#f0f5fa"/>
+<g font-family="Arial, Helvetica, sans-serif" fill="#12283e">
+<g transform="translate(36 16)" aria-hidden="true"><path d="M24 2v10 M38 2v10 M52 2v10 M24 64v10 M38 64v10 M52 64v10 M2 24h10 M2 38h10 M2 52h10 M64 24h10 M64 38h10 M64 52h10" stroke="#12283e" stroke-width="4" stroke-linecap="round"/><rect x="8" y="8" width="60" height="60" rx="8" fill="#12283e"/><rect x="13" y="13" width="50" height="50" rx="5" fill="none" stroke="#85c5cb" stroke-opacity=".7"/><text x="19" y="45" font-size="33" font-weight="700" fill="#ffffff">1</text><g fill="#85c5cb"><rect x="39" y="37" width="5" height="8" rx="1"/><rect x="46" y="32" width="5" height="13" rx="1"/><rect x="53" y="26" width="5" height="19" rx="1"/><text x="38" y="58" text-anchor="middle" font-size="14" font-weight="700">vCPU</text></g></g>
+<text x="128" y="50" font-size="34" font-weight="700">Helidon comparison</text>
+<text x="128" y="84" font-size="21">Debian 13 · 1 vCPU · 512 MiB · PostgreSQL 18.7 · JDK 27 · 100 RPS</text>
+<rect x="36" y="104" width="18" height="18" fill="#176b76"/><text x="64" y="120" font-size="19">Round 1</text>
+<rect x="180" y="104" width="18" height="18" fill="#6844a5"/><text x="208" y="120" font-size="19">Round 2</text>
+<rect x="36" y="140" width="1128" height="264" rx="12" fill="white"/>
+<text x="56" y="172" font-size="23" font-weight="700">Ready time (seconds)</text>
+<text x="1144" y="172" text-anchor="end" font-size="18">lower is better · scale 0–12</text>
+<text x="56" y="210" font-size="18">Jex + CoilBase</text>
+<rect x="310" y="198" width="286.57" height="13" fill="#176b76"/>
+<text x="604.57" y="210" font-size="17">4.71</text>
+<rect x="310" y="215" width="292.79" height="13" fill="#6844a5"/>
+<text x="610.79" y="227" font-size="17">4.81</text>
+<text x="56" y="249" font-size="18">Quarkus + CoilBase</text>
+<rect x="310" y="237" width="361.32" height="13" fill="#176b76"/>
+<text x="679.32" y="249" font-size="17">5.94</text>
+<rect x="310" y="254" width="367.78" height="13" fill="#6844a5"/>
+<text x="685.78" y="266" font-size="17">6.05</text>
+<text x="56" y="288" font-size="18">Spring Boot + JDBC</text>
+<rect x="310" y="276" width="652.38" height="13" fill="#176b76"/>
+<text x="970.38" y="288" font-size="17">10.72</text>
+<rect x="310" y="293" width="671.56" height="13" fill="#6844a5"/>
+<text x="989.56" y="305" font-size="17">11.04</text>
+<text x="56" y="327" font-size="18">Micronaut Data JDBC</text>
+<rect x="310" y="315" width="439.62" height="13" fill="#176b76"/>
+<text x="757.62" y="327" font-size="17">7.23</text>
+<rect x="310" y="332" width="467.93" height="13" fill="#6844a5"/>
+<text x="785.93" y="344" font-size="17">7.69</text>
+<text x="56" y="366" font-size="18">Helidon Data JDBC</text>
+<rect x="310" y="354" width="306.38" height="13" fill="#176b76"/>
+<text x="624.38" y="366" font-size="17">5.04</text>
+<rect x="310" y="371" width="322.05" height="13" fill="#6844a5"/>
+<text x="640.05" y="383" font-size="17">5.29</text>
+<rect x="36" y="420" width="1128" height="264" rx="12" fill="white"/>
+<text x="56" y="452" font-size="23" font-weight="700">Sustained p99 (ms)</text>
+<text x="1144" y="452" text-anchor="end" font-size="18">lower is better · scale 0–12</text>
+<text x="56" y="490" font-size="18">Jex + CoilBase</text>
+<rect x="310" y="478" width="553.68" height="13" fill="#176b76"/>
+<text x="871.68" y="490" font-size="17">9.10</text>
+<rect x="310" y="495" width="571.43" height="13" fill="#6844a5"/>
+<text x="889.43" y="507" font-size="17">9.39</text>
+<text x="56" y="529" font-size="18">Quarkus + CoilBase</text>
+<rect x="310" y="517" width="529.35" height="13" fill="#176b76"/>
+<text x="847.35" y="529" font-size="17">8.70</text>
+<rect x="310" y="534" width="530.52" height="13" fill="#6844a5"/>
+<text x="848.52" y="546" font-size="17">8.72</text>
+<text x="56" y="568" font-size="18">Spring Boot + JDBC</text>
+<rect x="310" y="556" width="614.44" height="13" fill="#176b76"/>
+<text x="932.44" y="568" font-size="17">10.10</text>
+<rect x="310" y="573" width="610.18" height="13" fill="#6844a5"/>
+<text x="928.18" y="585" font-size="17">10.03</text>
+<text x="56" y="607" font-size="18">Micronaut Data JDBC</text>
+<rect x="310" y="595" width="655.12" height="13" fill="#176b76"/>
+<text x="973.12" y="607" font-size="17">10.77</text>
+<rect x="310" y="612" width="546.21" height="13" fill="#6844a5"/>
+<text x="864.21" y="624" font-size="17">8.98</text>
+<text x="56" y="646" font-size="18">Helidon Data JDBC</text>
+<rect x="310" y="634" width="515.59" height="13" fill="#176b76"/>
+<text x="833.59" y="646" font-size="17">8.48</text>
+<rect x="310" y="651" width="507.82" height="13" fill="#6844a5"/>
+<text x="825.82" y="663" font-size="17">8.35</text>
+<rect x="36" y="700" width="1128" height="264" rx="12" fill="white"/>
+<text x="56" y="732" font-size="23" font-weight="700">Peak app RSS (MiB)</text>
+<text x="1144" y="732" text-anchor="end" font-size="18">lower is better · scale 0–260</text>
+<text x="56" y="770" font-size="18">Jex + CoilBase</text>
+<rect x="310" y="758" width="424.77" height="13" fill="#176b76"/>
+<text x="742.77" y="770" font-size="17">151.29</text>
+<rect x="310" y="775" width="420.67" height="13" fill="#6844a5"/>
+<text x="738.67" y="787" font-size="17">149.83</text>
+<text x="56" y="809" font-size="18">Quarkus + CoilBase</text>
+<rect x="310" y="797" width="569.81" height="13" fill="#176b76"/>
+<text x="887.81" y="809" font-size="17">202.95</text>
+<rect x="310" y="814" width="570.65" height="13" fill="#6844a5"/>
+<text x="888.65" y="826" font-size="17">203.25</text>
+<text x="56" y="848" font-size="18">Spring Boot + JDBC</text>
+<rect x="310" y="836" width="671.96" height="13" fill="#176b76"/>
+<text x="989.96" y="848" font-size="17">239.33</text>
+<rect x="310" y="853" width="651.82" height="13" fill="#6844a5"/>
+<text x="969.82" y="865" font-size="17">232.16</text>
+<text x="56" y="887" font-size="18">Micronaut Data JDBC</text>
+<rect x="310" y="875" width="554.38" height="13" fill="#176b76"/>
+<text x="872.38" y="887" font-size="17">197.45</text>
+<rect x="310" y="892" width="625.79" height="13" fill="#6844a5"/>
+<text x="943.79" y="904" font-size="17">222.88</text>
+<text x="56" y="926" font-size="18">Helidon Data JDBC</text>
+<rect x="310" y="914" width="471.81" height="13" fill="#176b76"/>
+<text x="789.81" y="926" font-size="17">168.04</text>
+<rect x="310" y="931" width="470.03" height="13" fill="#6844a5"/>
+<text x="788.03" y="943" font-size="17">167.41</text>
+<text x="1164" y="988" text-anchor="end" font-size="16" fill-opacity=".8" textLength="321.91" lengthAdjust="spacingAndGlyphs">github.com/PVRLabs/framework-benchmarks</text>
+</g>
+</svg>

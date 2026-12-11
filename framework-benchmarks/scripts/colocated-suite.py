@@ -572,6 +572,26 @@ def verify_round_artifacts(root, candidates):
             fail(second, reason)
 
 
+def benchmark_logo_svg(x, y):
+    """Render the 76 × 76 benchmark chip at the given position."""
+    return (
+        f'<g transform="translate({x} {y})" aria-hidden="true">'
+        '<path d="M24 2v10 M38 2v10 M52 2v10 M24 64v10 M38 64v10 M52 64v10 '
+        'M2 24h10 M2 38h10 M2 52h10 M64 24h10 M64 38h10 M64 52h10" '
+        'stroke="#12283e" stroke-width="4" stroke-linecap="round"/>'
+        '<rect x="8" y="8" width="60" height="60" rx="8" fill="#12283e"/>'
+        '<rect x="13" y="13" width="50" height="50" rx="5" fill="none" '
+        'stroke="#85c5cb" stroke-opacity=".7"/>'
+        '<text x="19" y="45" font-size="33" font-weight="700" fill="#ffffff">1</text>'
+        '<g fill="#85c5cb">'
+        '<rect x="39" y="37" width="5" height="8" rx="1"/>'
+        '<rect x="46" y="32" width="5" height="13" rx="1"/>'
+        '<rect x="53" y="26" width="5" height="19" rx="1"/>'
+        '<text x="38" y="58" text-anchor="middle" font-size="14" font-weight="700">vCPU</text>'
+        '</g></g>'
+    )
+
+
 def featured_svg(suite):
     """Render a completed measurement suite using the same validated rows as HTML."""
     settings = suite['protocol']
@@ -590,14 +610,27 @@ def featured_svg(suite):
     os_name = 'Debian 13' if debian else 'Ubuntu' if ubuntu else 'Linux'
     postgres = settings.get('postgres_version') or '18'
     rounds = settings.get('rounds', 1)
-    runtime = (f"Custom experiment · {suite['configuration_sha256'][:12]}"
-               if '-custom' in settings['id'] else 'HotSpot 27')
+    runtime = 'HotSpot 27'
+    rate = f"{settings['sustained_rate']:g}"
+    subtitle_size = 23
+    subtitle_fit = ''
+    if '-custom' in settings['id']:
+        digest = suite['configuration_sha256'][:12]
+        runtime = f'Custom experiment · {digest}'
+        # Allow for fallback fonts beyond the 881 px Arial width of the fixed
+        # text at 23 px. The variable fields contain mostly digits and hex.
+        estimated_width = 900 + 14 * (len(str(postgres)) + len(digest) + len(rate))
+        subtitle_size = min(subtitle_size, math.floor(subtitle_size * 1036 / estimated_width))
+        if subtitle_size < 23:
+            fitted_width = estimated_width * subtitle_size / 23
+            subtitle_fit = f' textLength="{fitted_width:.2f}" lengthAdjust="spacingAndGlyphs"'
     if suite.get('rust_comparison'):
         runtime += ', Go and Rust'
+        subtitle_size = min(subtitle_size, 21)
     elif suite.get('go_comparison'):
         runtime += ' and Go'
     subtitle = f'{os_name} · 1 vCPU · 512 MiB · PostgreSQL {postgres} · {runtime}'
-    subtitle += f" · {settings['sustained_rate']:g} RPS sustained"
+    subtitle += f' · {rate} RPS sustained'
     colors = ('#176b76', '#6844a5')
     parts = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" '
              'role="img" aria-labelledby="title desc">',
@@ -607,8 +640,9 @@ def featured_svg(suite):
              'Higher is better for guest memory headroom.</desc>',
              '<rect width="1200" height="760" fill="#f0f5fa"/>',
              '<g font-family="Arial, Helvetica, sans-serif" fill="#12283e">',
-             '<text x="36" y="58" font-size="39" font-weight="700">Framework Benchmarks</text>',
-             f'<text x="36" y="94" font-size="23">{escape(subtitle)}</text>']
+             benchmark_logo_svg(36, 24),
+             '<text x="128" y="58" font-size="39" font-weight="700">Framework Benchmarks</text>',
+             f'<text x="128" y="94" font-size="{subtitle_size}"{subtitle_fit}>{escape(subtitle)}</text>']
     for index in range(rounds):
         x = 36 + index * 145
         parts.append(f'<rect x="{x}" y="114" width="20" height="20" fill="{colors[index]}"/>'
@@ -631,12 +665,17 @@ def featured_svg(suite):
                 parts.append(f'<rect x="{x+238}" y="{bar_y}" width="{width:.2f}" height="14" '
                              f'fill="{colors[order]}"/>'
                              f'<text x="{x+245+width:.2f}" y="{bar_y+13}" font-size="18">{value:.2f}</text>')
+    # Preserve the Arial advances so fallback fonts cannot close the footer gap.
     parts.extend([
-        '<text x="36" y="710" font-size="19">Memory uses sampled peaks and minima. '
+        '<text x="36" y="710" font-size="19" textLength="780.46" lengthAdjust="spacingAndGlyphs">'
+        'Memory uses sampled peaks and minima. '
         'p99 includes client scheduling and SSH transport.</text>',
         '<text x="36" y="738" font-size="19">Complete application stacks. '
         + ('Jex uses CoilBase' if suite.get('rust_comparison') else 'Jex and Quarkus use CoilBase')
         + ' for structure and persistence integration.</text>',
+        '<text x="1164" y="710" text-anchor="end" font-size="16" fill-opacity=".8" '
+        'textLength="321.91" lengthAdjust="spacingAndGlyphs">'
+        'github.com/PVRLabs/framework-benchmarks</text>',
         '</g></svg>',
     ])
     return '\n'.join(parts) + '\n'
