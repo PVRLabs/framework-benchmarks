@@ -30,6 +30,10 @@ synthetic replay. See the [v2 suite guide](framework-benchmarks/suite-v2.md).
 
 ## Featured benchmark — v2
 
+**Branch experiment:** [Rust, Go and Java at 100 RPS](docs/benchmark-runs.md#rust-go-and-java-comparison)
+compares four stacks under protocol v3 with PostgreSQL TLS disabled. The
+maintained reference below uses v2.
+
 The reference comparison ran two rounds on a Debian 13 QEMU/KVM guest on an
 AMD Ryzen 7 4700U Linux host. The guest had one vCPU, 512 MiB RAM and no swap.
 Each application shared the guest with PostgreSQL 18.7 and used HotSpot 27

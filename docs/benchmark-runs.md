@@ -27,6 +27,26 @@ describes the recorded results and CPU instrumentation.
 
 ## Featured branch experiments
 
+### Rust, Go and Java comparison
+
+The protocol v3 branch experiment ran Rust + Axum + SQLx, Go + net/http +
+pgxpool, Jex + Jdbi, and Spring Boot + JDBC twice on a 512 MiB, one-vCPU
+Debian 13 guest with colocated PostgreSQL 18.7. Protocol v3 retains the
+v2 workload and measurement method and requires PostgreSQL TLS disabled
+(`ssl=off`). All eight runs passed acceptance and completed 18,500 requests
+each at 100 RPS with zero errors, timeouts, or unsent requests.
+
+![Protocol v3 comparison with two-round averages for peak app RSS and per-round charts for readiness, RSS, sustained p99, and guest memory headroom.](featured-v3.svg)
+
+The two-round mean sampled peak app RSS was **6.2 MiB** for Rust, **15.9 MiB**
+for Go, **157.6 MiB** for Jex, and **226.9 MiB** for Spring Boot. Sustained p99
+ranged from 7.08–7.09 ms for Rust to 9.38–9.53 ms for Spring Boot. The
+maintained reference remains v2. [Issue #3](https://github.com/PVRLabs/framework-benchmarks/issues/3)
+tracks formal v3 promotion.
+
+[Exact experiment revision](https://github.com/PVRLabs/framework-benchmarks/tree/468699a7c7b22fe11d6296c39ada017f83ee84aa) ·
+[Curated evidence](https://github.com/PVRLabs/framework-benchmarks/tree/468699a7c7b22fe11d6296c39ada017f83ee84aa/framework-benchmarks/evidence/rust-comparison)
+
 ### Helidon comparison
 
 The [Helidon experiment branch](https://github.com/PVRLabs/framework-benchmarks/tree/experiment-helidon)
