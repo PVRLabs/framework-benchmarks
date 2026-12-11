@@ -20,7 +20,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--bundle', type=Path, required=True)
     p.add_argument('--output', type=Path, required=True)
-    p.add_argument('--candidate', choices=['jex-coilbase', 'quarkus-coilbase', 'spring-boot', 'micronaut-data-jdbc', 'go-net-http'], default='jex-coilbase')
+    p.add_argument('--candidate', choices=['jex-coilbase', 'quarkus-coilbase', 'spring-boot', 'micronaut-data-jdbc', 'go-net-http', 'rust-axum'], default='jex-coilbase')
     p.add_argument('--fixture-url', default='http://127.0.0.1:8090/quotes')
     p.add_argument('--java-command', required=True, help='encoded JVM command from the host runner')
     p.add_argument('--idle-seconds', type=int, default=30)
@@ -33,7 +33,8 @@ def main():
     a = p.parse_args()
     java, *flags = json.loads(base64.urlsafe_b64decode(a.java_command))
     go = a.candidate == 'go-net-http'
-    binary = a.bundle/'fb-go-http'
+    native = {'go-net-http': ('fb-go-http', 'go-build.txt'),
+              'rust-axum': ('fb-rust-axum', 'rust-build.txt')}.get(a.candidate)
     java_env = dict(os.environ)
     for variable in ('JAVA_TOOL_OPTIONS', 'JDK_JAVA_OPTIONS', '_JAVA_OPTIONS'):
         java_env.pop(variable, None)
@@ -78,7 +79,7 @@ def main():
                 errors.append('sampler: '+repr(e))
                 done.set()
             done.wait(1)
-    summary = dict(candidate=a.candidate, flags=[] if go else flags, idle_seconds=a.idle_seconds,
+    summary = dict(candidate=a.candidate, flags=[] if native else flags, idle_seconds=a.idle_seconds,
                    stabilize_seconds=a.stabilize_seconds, errors=errors)
     thread = None
     def interrupt(signum, frame):
@@ -91,7 +92,7 @@ def main():
         lock = open('/run/framework-benchmarks.lock', 'w')
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         run('sha256sum', '--check', 'SHA256SUMS', cwd=a.bundle, stdout=sp.DEVNULL)
-        for process in ('java', 'fb-go-http'):
+        for process in ('java', 'fb-go-http', 'fb-rust-axum'):
             result = sp.run(['pgrep', '-x', process], stdout=sp.DEVNULL)
             if result.returncode == 0:
                 raise RuntimeError(f'another {process} process is running')
@@ -115,8 +116,8 @@ def main():
         assert os.cpu_count() == 1
         assert 440000 < int(next(x.split()[1] for x in mem.splitlines() if x.startswith('MemTotal:'))) < 524288
         capture('environment.txt','bash','-c','uname -a; lscpu; free -k; cat /proc/swaps; cat /etc/os-release; df -h /')
-        if go:
-            capture('go-build.txt', str(binary), '--build-info')
+        if native:
+            capture(native[1], str(a.bundle/native[0]), '--build-info')
         else:
             capture('java.txt',java,'-version',env=java_env)
             capture('effective-jvm-flags.txt',java,*flags,'-XX:+PrintFlagsFinal','-version',env=java_env)
@@ -143,11 +144,12 @@ def main():
                    MARKET_DB_USER='fb_baseline', MARKET_DB_PASSWORD='fb_baseline', PORTFOLIO_SEED_USERS='1000',
                    MARKET_FIXTURE_URL=a.fixture_url, MARKET_POLL_ENABLED='true',
                    MARKET_POLL_INTERVAL_MS='60000', MARKET_POLL_INITIAL_DELAY_MS='0')
+        if native:
+            command = [str(a.bundle/native[0])]
         if go:
-            command = [str(binary)]
             for variable in ('GOGC', 'GOMEMLIMIT', 'GOMAXPROCS', 'GODEBUG'):
                 env.pop(variable, None)
-        else:
+        if not native:
             jars = {'jex-coilbase':'portfolio-jex-coilbase.jar','quarkus-coilbase':'quarkus-app/quarkus-run.jar','spring-boot':'application.jar',
                     'micronaut-data-jdbc':'portfolio-micronaut-data-jdbc.jar'}
             command = [java,*flags,'-Xlog:gc:file='+str(out/'gc.log'),'-jar',str(a.bundle/jars[a.candidate])]

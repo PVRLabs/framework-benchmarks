@@ -1,0 +1,15 @@
+[package]
+name = "fb-rust-axum"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+axum = "0.8"
+bigdecimal = "0.4"
+chrono = { version = "0.4", features = ["serde"] }
+reqwest = { version = "0.13", default-features = false }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["arbitrary_precision"] }
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "postgres", "chrono"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "signal"] }

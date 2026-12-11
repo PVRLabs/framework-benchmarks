@@ -107,6 +107,7 @@ def main():
     candidate.add_argument('--quarkus', action='store_true', help='verify the Quarkus REST + CoilBase package')
     candidate.add_argument('--micronaut', action='store_true', help='verify Micronaut HTTP + Data JDBC')
     candidate.add_argument('--go-binary', type=Path, help='verify Go net/http + pgxpool')
+    candidate.add_argument('--rust-binary', type=Path, help='verify Rust Axum + SQLx')
     parser.add_argument('--health-path', help='operational database-health route; defaults per target')
     database = parser.add_mutually_exclusive_group()
     database.add_argument('--vm', default='fb-512')
@@ -115,7 +116,9 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
     db_port = args.db_port if args.db_port is not None else (5432 if args.local else 15432)
-    health_path = args.health_path or ('/healthz' if args.jex or args.go_binary else '/actuator/health')
+    binary = args.go_binary or args.rust_binary
+    language = 'Go' if args.go_binary else 'Rust'
+    health_path = args.health_path or ('/healthz' if args.jex or binary else '/actuator/health')
     args.output.mkdir(parents=True, exist_ok=False)
     jar = ROOT/'market-replay-portfolio/app/target/market-replay-portfolio-0.1.0-SNAPSHOT.jar'
     if args.quarkus:
@@ -124,9 +127,9 @@ def main():
         jar = ROOT/'framework-benchmarks/jex-coilbase/target/portfolio-jex-coilbase.jar'
     if args.micronaut:
         jar = ROOT/'framework-benchmarks/micronaut-data-jdbc/target/distribution/portfolio-micronaut-data-jdbc.jar'
-    artifact = args.go_binary.resolve() if args.go_binary else jar
+    artifact = binary.resolve() if binary else jar
     assert artifact.is_file(), 'build the application first'
-    command = [str(artifact)] if args.go_binary else ['java', '-jar', str(jar)]
+    command = [str(artifact)] if binary else ['java', '-jar', str(jar)]
     db_command = [] if args.local else [str(ROOT/'tools/vm.sh'), 'exec', args.vm]
     admin = Database(db_command + ['sudo','-u','postgres','psql','-X','-qAt','-v','ON_ERROR_STOP=1','-d','postgres'])
     db = Database(db_command + ['sudo','-u','postgres','psql','-X','-qAt','-v','ON_ERROR_STOP=1','-d','fb_baseline'])
@@ -144,12 +147,12 @@ def main():
         'vm':None if args.local else args.vm,'database':'fb_baseline','db_port':db_port,
         'placement':'host JVM, fixture and PostgreSQL' if args.local else
                     'host JVM and fixture; PostgreSQL in existing VM',
-        'target':'go-net-http' if args.go_binary else 'jex-coilbase' if args.jex else 'quarkus-coilbase' if args.quarkus else
+        'target':'rust-axum' if args.rust_binary else 'go-net-http' if args.go_binary else 'jex-coilbase' if args.jex else 'quarkus-coilbase' if args.quarkus else
                  'micronaut-data-jdbc' if args.micronaut else 'spring-jdbc',
         'health_path':health_path,
         'launches':[], 'checks':[]}
-    if args.go_binary:
-        summary['placement'] = summary['placement'].replace('JVM', 'Go binary')
+    if binary:
+        summary['placement'] = summary['placement'].replace('JVM', f'{language} binary')
     def passed(message):
         summary['checks'].append(message)
         print('PASS: ' + message, flush=True)
@@ -188,8 +191,8 @@ def main():
             assert db.sql("SELECT current_setting('max_connections')='10' AND current_setting('superuser_reserved_connections')='1' AND current_setting('io_method')='worker' AND current_setting('shared_buffers')='16MB' AND current_setting('work_mem')='1MB' AND current_setting('maintenance_work_mem')='16MB' AND current_setting('jit')='off' AND current_setting('max_parallel_workers')='0' AND current_setting('max_parallel_workers_per_gather')='0';") == 't'
             (args.output/'environment.txt').write_text(subprocess.check_output(db_command+['bash','-lc','uname -a; free -m; cat /proc/swaps; psql --version'],text=True))
             import hashlib
-            if args.go_binary:
-                (args.output/'go-build.txt').write_text(subprocess.check_output(
+            if binary:
+                (args.output/f'{language.lower()}-build.txt').write_text(subprocess.check_output(
                     [str(artifact), '--build-info'], text=True))
                 summary['binary_sha256'] = hashlib.sha256(artifact.read_bytes()).hexdigest()
             else:
