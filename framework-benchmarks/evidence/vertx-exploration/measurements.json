@@ -1,0 +1,243 @@
+{
+  "date": "2026-12-13",
+  "purpose": "exploratory",
+  "candidate_order": [
+    "jex-coilbase",
+    "vertx"
+  ],
+  "environment": {
+    "guest": "Debian 13, QEMU/KVM",
+    "vcpus": 1,
+    "allocated_memory_mib": 512,
+    "swap_mib": 0,
+    "postgresql": "18.7",
+    "jdk_build": "27+35-2325",
+    "jvm_flags": [
+      "-Xms16m",
+      "-Xmx80m",
+      "-XX:+UseG1GC",
+      "-Duser.timezone=UTC"
+    ],
+    "max_database_connections_per_app": 4,
+    "seed_users": 1000
+  },
+  "workload": {
+    "idle_seconds": 30,
+    "light_seconds": 5,
+    "warmup_seconds": 15,
+    "sustained_seconds": 30,
+    "rate": 100,
+    "workers": 8,
+    "input_sha256": {
+      "server.py": "585ed11a204ade90f5e19c3ff29caa8b1b7f20f5647850aae4fa9361b7b07a79",
+      "quotes-2026-09-30.csv": "c0aa93e19e0dead195427852c7743a5b31949e2bacc0ea1da41f9298fb94aae1",
+      "run.py": "92d145a17cb6bec5a5da8a819f1a49abcc168a57a2346c029d92da528670e992"
+    }
+  },
+  "candidates": {
+    "jex-coilbase": {
+      "version": "0.1.0",
+      "application_jar_sha256": "d450dd7b9c02cc1c85a164e8538a7d0e4cfea1280c809c0a0fdffc7a2c250c68",
+      "deployment_bytes": 5573097,
+      "correctness": "passed",
+      "correctness_checks": [
+        "fresh seed and readiness DOWN without prices",
+        "real CSV HTTP ingestion; app and PostgreSQL restart without fixture; shared HTTP and independent SQL concurrency/snapshot checks",
+        "ordinary connection limit and reserved administration slot with the live application pool",
+        "database connection outage: readiness/health DOWN, pool reconnect and readiness recovery",
+        "invalid HTTP batch rejected; injected third-row SQL failure rolls back; HTTP failure retried; 391 HTTP batches cross replay wrap and bound history",
+        "database reset removes all tables; fresh restart reseeds and ingests original state"
+      ],
+      "smoke": "completed",
+      "phases": {
+        "startup": {
+          "status": "completed",
+          "ready_seconds": 4.082,
+          "postgres_seconds": 2.305
+        },
+        "idle": {
+          "status": "completed",
+          "guest_cpu_idle_pct": 96.618,
+          "guest_cpu_iowait_pct": 0.234,
+          "app_rss_mib": 139.32,
+          "app_pss_mib": 136.911,
+          "postgres_pss_mib": 39.307,
+          "available_mib": 213.496,
+          "samples": 29
+        },
+        "light": {
+          "offered": 25,
+          "completed": 25,
+          "successful": 25,
+          "errors": 0,
+          "timeouts": 0,
+          "unsent": 0,
+          "achieved_rps": 5.0,
+          "p95_ms": 27.311,
+          "p99_ms": 58.623,
+          "dispatch_p99_ms": 0.69,
+          "queue_p99_ms": 0.269,
+          "http_p99_ms": 58.575,
+          "guest_cpu_idle_pct": 86.898,
+          "guest_cpu_iowait_pct": 0.771,
+          "app_rss_mib": 140.742,
+          "app_pss_mib": 138.333,
+          "postgres_pss_mib": 39.471,
+          "available_mib": 211.145,
+          "samples": 5,
+          "status": "completed"
+        },
+        "warmup": {
+          "offered": 1500,
+          "completed": 1500,
+          "successful": 1500,
+          "errors": 0,
+          "timeouts": 0,
+          "unsent": 0,
+          "achieved_rps": 100.0,
+          "p95_ms": 10.971,
+          "p99_ms": 20.741,
+          "dispatch_p99_ms": 0.518,
+          "queue_p99_ms": 0.199,
+          "http_p99_ms": 20.48,
+          "guest_cpu_idle_pct": 40.493,
+          "guest_cpu_iowait_pct": 1.895,
+          "app_rss_mib": 148.297,
+          "app_pss_mib": 145.858,
+          "postgres_pss_mib": 45.758,
+          "available_mib": 203.254,
+          "samples": 15,
+          "status": "completed"
+        },
+        "sustained": {
+          "offered": 3000,
+          "completed": 3000,
+          "successful": 3000,
+          "errors": 0,
+          "timeouts": 0,
+          "unsent": 0,
+          "achieved_rps": 100.0,
+          "p95_ms": 7.97,
+          "p99_ms": 11.817,
+          "dispatch_p99_ms": 0.467,
+          "queue_p99_ms": 0.202,
+          "http_p99_ms": 11.503,
+          "guest_cpu_idle_pct": 55.117,
+          "guest_cpu_iowait_pct": 2.229,
+          "app_rss_mib": 152.27,
+          "app_pss_mib": 149.831,
+          "postgres_pss_mib": 45.794,
+          "available_mib": 199.574,
+          "samples": 30,
+          "status": "completed"
+        }
+      },
+      "sustained_p50_ms": 4.549,
+      "sustained_app_cpu_pct": 26.083,
+      "deployed_coilbase_sha256": {
+        "lib/coilbase-core-0.1.0.jar": "6150b7fa0605276aef0d3279476dc45089e7e13d88cc8807d3adafdade0ff694",
+        "lib/coilbase-jex-0.1.0.jar": "bfef9dfb5a3d8a6aa3c2fa022932af902a20ea405739b92bfe17e7dffaf5a7b9"
+      }
+    },
+    "vertx": {
+      "version": "5.2.4",
+      "application_jar_sha256": "b7a1ee3dda2677d962200ef788ee2dc6f8f530d3c35afbf3f03d1fa615660e3a",
+      "deployment_bytes": 13426901,
+      "correctness": "passed",
+      "correctness_checks": [
+        "fresh seed and readiness DOWN without prices",
+        "real CSV HTTP ingestion; app and PostgreSQL restart without fixture; shared HTTP and independent SQL concurrency/snapshot checks",
+        "ordinary connection limit and reserved administration slot with the live application pool",
+        "database connection outage: readiness/health DOWN, pool reconnect and readiness recovery",
+        "invalid HTTP batch rejected; injected third-row SQL failure rolls back; HTTP failure retried; 391 HTTP batches cross replay wrap and bound history",
+        "database reset removes all tables; fresh restart reseeds and ingests original state"
+      ],
+      "smoke": "completed",
+      "phases": {
+        "startup": {
+          "status": "completed",
+          "ready_seconds": 2.241,
+          "postgres_seconds": 2.295
+        },
+        "idle": {
+          "status": "completed",
+          "guest_cpu_idle_pct": 96.817,
+          "guest_cpu_iowait_pct": 0.201,
+          "app_rss_mib": 116.852,
+          "app_pss_mib": 114.475,
+          "postgres_pss_mib": 37.111,
+          "available_mib": 232.07,
+          "samples": 29
+        },
+        "light": {
+          "offered": 25,
+          "completed": 25,
+          "successful": 25,
+          "errors": 0,
+          "timeouts": 0,
+          "unsent": 0,
+          "achieved_rps": 5.0,
+          "p95_ms": 37.545,
+          "p99_ms": 48.696,
+          "dispatch_p99_ms": 0.637,
+          "queue_p99_ms": 0.243,
+          "http_p99_ms": 48.647,
+          "guest_cpu_idle_pct": 84.51,
+          "guest_cpu_iowait_pct": 1.176,
+          "app_rss_mib": 117.887,
+          "app_pss_mib": 115.509,
+          "postgres_pss_mib": 41.131,
+          "available_mib": 236.812,
+          "samples": 5,
+          "status": "completed"
+        },
+        "warmup": {
+          "offered": 1500,
+          "completed": 1500,
+          "successful": 1500,
+          "errors": 0,
+          "timeouts": 0,
+          "unsent": 0,
+          "achieved_rps": 100.0,
+          "p95_ms": 13.281,
+          "p99_ms": 89.104,
+          "dispatch_p99_ms": 0.464,
+          "queue_p99_ms": 8.468,
+          "http_p99_ms": 76.068,
+          "guest_cpu_idle_pct": 35.317,
+          "guest_cpu_iowait_pct": 1.811,
+          "app_rss_mib": 136.246,
+          "app_pss_mib": 133.853,
+          "postgres_pss_mib": 45.841,
+          "available_mib": 210.723,
+          "samples": 15,
+          "status": "completed"
+        },
+        "sustained": {
+          "offered": 3000,
+          "completed": 3000,
+          "successful": 3000,
+          "errors": 0,
+          "timeouts": 0,
+          "unsent": 0,
+          "achieved_rps": 100.0,
+          "p95_ms": 8.785,
+          "p99_ms": 11.148,
+          "dispatch_p99_ms": 0.416,
+          "queue_p99_ms": 0.174,
+          "http_p99_ms": 10.873,
+          "guest_cpu_idle_pct": 50.342,
+          "guest_cpu_iowait_pct": 2.053,
+          "app_rss_mib": 142.094,
+          "app_pss_mib": 139.693,
+          "postgres_pss_mib": 45.874,
+          "available_mib": 206.043,
+          "samples": 30,
+          "status": "completed"
+        }
+      },
+      "sustained_p50_ms": 5.172,
+      "sustained_app_cpu_pct": 27.112
+    }
+  }
+}
