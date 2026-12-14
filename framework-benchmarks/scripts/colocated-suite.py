@@ -25,10 +25,43 @@ STACKS = {
     'spring-boot': 'Spring Boot (Tomcat) + Spring JDBC + HikariCP',
 }
 FOUR_CANDIDATE_STACKS = {**STACKS, 'micronaut-data-jdbc': 'Micronaut HTTP + Data JDBC + HikariCP'}
+GO_COMPARISON_STACKS = {**STACKS, 'go-net-http': 'Go net/http + pgxpool'}
+RUST_COMPARISON_STACKS = {
+    'jex-coilbase': STACKS['jex-coilbase'],
+    'spring-boot': STACKS['spring-boot'],
+    'go-net-http': GO_COMPARISON_STACKS['go-net-http'],
+    'rust-axum': 'Rust Axum + SQLx',
+}
+REFERENCE_STACKS = {
+    'jex-coilbase': STACKS['jex-coilbase'],
+    'spring-boot': STACKS['spring-boot'],
+    'quarkus-coilbase': STACKS['quarkus-coilbase'],
+    'micronaut-data-jdbc': FOUR_CANDIDATE_STACKS['micronaut-data-jdbc'],
+    'helidon-data-jdbc': 'Helidon WebServer + Data JDBC',
+    'go-net-http': GO_COMPARISON_STACKS['go-net-http'],
+    'rust-axum': RUST_COMPARISON_STACKS['rust-axum'],
+}
+NATIVE = {
+    'go-net-http': ('Go', 'fb-go-http'),
+    'rust-axum': ('Rust', 'fb-rust-axum'),
+}
+
+
+def suite_stacks(go_comparison=False, rust_comparison=False, selection=None):
+    if selection is not None:
+        check(bool(selection) and len(selection) == len(set(selection)) and
+              all(key in REFERENCE_STACKS for key in selection), 'Invalid candidate selection')
+        return {key: REFERENCE_STACKS[key] for key in REFERENCE_STACKS if key in selection}
+    if rust_comparison:
+        return RUST_COMPARISON_STACKS
+    return GO_COMPARISON_STACKS if go_comparison else FOUR_CANDIDATE_STACKS
+
+
 PUBLIC_FIXTURE_SHA256 = 'c0aa93e19e0dead195427852c7743a5b31949e2bacc0ea1da41f9298fb94aae1'
 STACK_JARS = re.compile(r'^(?:.*\.)?(?:avaje-jex|avaje-http-api|coilbase-core|coilbase-jex|'
                         r'HikariCP|postgresql|quarkus-rest|agroal-pool|spring-boot|'
-                        r'spring-jdbc|tomcat-embed-core|micronaut-http-server-netty|micronaut-data-jdbc|micronaut-jdbc-hikari)-[0-9].*\.jar$')
+                        r'spring-jdbc|tomcat-embed-core|micronaut-http-server-netty|micronaut-data-jdbc|micronaut-jdbc-hikari|'
+                        r'helidon-webserver|helidon-data-jdbc|jdbi3-core)-[0-9].*\.jar$')
 POSTGRES = dict(max_connections='10', superuser_reserved_connections='1', jit='off',
                 max_parallel_workers_per_gather='0', max_parallel_workers='0',
                 shared_buffers='2048 8kB', work_mem='1024 kB',
@@ -39,13 +72,14 @@ ROSTER_ERROR = 'Expected exactly one bundle or manifest entry for each of: ' + '
 MAX_SAMPLE_GAP_SECONDS = 3
 
 
-def protocol(preparation=False, *, config=None):
+def protocol(preparation=False, *, config=None, version='v2'):
     values = benchmark_config.STANDARD if config is None else config
-    protocol_id = 'v2' if values == benchmark_config.STANDARD else 'v2-custom'
+    protocol_id = version if values == benchmark_config.STANDARD else f'{version}-custom'
+    postgres = {**POSTGRES, 'ssl': 'off'} if version == 'v3' else POSTGRES
     return dict(id=protocol_id + ('-preparation' if preparation else ''),
                 jvm=list(values['jvm']), java_executable=values['java_executable'],
                 guest='QEMU/KVM, 1 vCPU, 512 MiB allocated, zero swap',
-                postgres=POSTGRES, pool_max=4, quote_poll_seconds=60,
+                postgres=postgres, pool_max=4, quote_poll_seconds=60,
                 replay_step_seconds=3600, stabilize_seconds=1 if preparation else 10,
                 idle_seconds=runner.PREPARATION_IDLE_SECONDS if preparation else 30,
                 light_seconds=3 if preparation else 30,
@@ -63,8 +97,14 @@ LABELS = {
     'quarkus-coilbase': 'Quarkus + Jdbi',
     'spring-boot': 'Spring Boot + JDBC',
     'micronaut-data-jdbc': 'Micronaut Data JDBC',
+    'helidon-data-jdbc': 'Helidon Data JDBC',
+    'go-net-http': 'Go net/http',
+    'rust-axum': 'Rust Axum + SQLx',
 }
 IMPLEMENTATIONS = {
+    **REFERENCE_STACKS,
+    'go-net-http': GO_COMPARISON_STACKS['go-net-http'],
+    'rust-axum': 'Rust + Axum + Tokio + SQLx',
     'jex-coilbase': 'Jex + CoilBase + Jdbi + HikariCP',
     'quarkus-coilbase': 'Quarkus REST + CoilBase + Jdbi + Agroal',
     'spring-boot': 'Spring Boot + Spring JDBC + HikariCP',
@@ -239,6 +279,15 @@ def inspect_candidate(root, candidate, settings):
     runtime = {}
     compatible = False
     try:
+        if settings['id'].split('-')[0] == 'v3':
+            transport = read_json(guest/'postgres-v3.json')
+            check(isinstance(transport, dict) and
+                  transport.get('package') == '18.7-1.pgdg13+5' and
+                  transport.get('ssl') == 'off' and transport.get('address') == '127.0.0.1' and
+                  transport.get('password_required') is True and
+                  type(transport.get('application_sessions')) is int and
+                  1 <= transport['application_sessions'] <= settings['pool_max'],
+                  'Invalid PostgreSQL v3 transport evidence')
         host_file = run/'environment/host.txt'
         host = host_file.read_text().splitlines()
         runtime['Host'] = host[1] + ' / ' + next(line.split(':', 1)[1].strip() for line in host
@@ -250,33 +299,55 @@ def inspect_candidate(root, candidate, settings):
         runtime['VM'] = f"{vm['vmType']}, {vm['cpus']} vCPU, {vm['memory']/1024**2:g} MiB allocated"
         runtime['Guest memory'] = next(line.strip() for line in guest_env if line.startswith('Mem:'))
         runtime['Guest swap'] = next(line.strip() for line in guest_env if line.startswith('Swap:'))
-        runtime['JDK'] = (guest/'java.txt').read_text().strip()
         settings_rows = (line.split('|') for line in (guest/'postgres-settings.txt').read_text().splitlines())
         pg = {row[0].strip(): ' '.join(part.strip() for part in row[1:3] if part.strip())
               for row in settings_rows if len(row) == 4}
         runtime['PostgreSQL'] = pg['server_version']
         info = summary()
-        runtime['JVM flags'] = ' '.join(info['flags'])
+        native = NATIVE.get(candidate['id'])
         launch = read_json(guest/'launch.json')
-        runtime['Java launch'] = ' '.join(launch['command'])
-        artifacts = (run/'environment/artifacts.txt').read_text().splitlines()
-        runtime['Stack JARs'] = ', '.join(sorted(jar for line in artifacts if '  ./' in line
-                                               for jar in [Path(line.split('  ', 1)[1]).name]
-                                               if STACK_JARS.fullmatch(jar)))
+        if native:
+            language, binary = native
+            build = (guest/f'{language.lower()}-build.txt').read_text().strip()
+            runtime[f'{language} build'] = build
+            runtime[f'{language} launch'] = ' '.join(launch['command'])
+            if language == 'Go':
+                check(build.startswith('go\tgo') and 'github.com/jackc/pgx/v5' in build,
+                      'Go build metadata is missing')
+            else:
+                check(build.startswith('rustc ') and 'profile: release' in build.splitlines()
+                      and 'target: x86_64-unknown-linux-gnu' in build.splitlines()
+                      and all(re.search(rf'^{crate} [0-9]', build, re.M)
+                              for crate in ('axum', 'sqlx', 'tokio', 'serde')),
+                      'Rust release build metadata is missing')
+            check(launch['command'] == [str(Path(candidate['bundle'])/binary)],
+                  f'Unexpected {language} launch')
+            check(any(Path(name) == Path(binary)
+                      for name in artifact_hashes(run/'environment/artifacts.txt')),
+                  f'{language} binary hash is missing')
+        else:
+            runtime['JDK'] = (guest/'java.txt').read_text().strip()
+            runtime['JVM flags'] = ' '.join(info['flags'])
+            runtime['Java launch'] = ' '.join(launch['command'])
+            artifacts = (run/'environment/artifacts.txt').read_text().splitlines()
+            runtime['Stack JARs'] = ', '.join(sorted(jar for line in artifacts if '  ./' in line
+                                                   for jar in [Path(line.split('  ', 1)[1]).name]
+                                                   if STACK_JARS.fullmatch(jar)))
         check(vm['vmType'] == 'qemu' and vm['cpus'] == 1 and vm['memory'] == 512*1024**2
               and any('KVM' in line for line in guest_env if line.startswith('Hypervisor vendor:'))
               and runtime['Guest swap'].split()[1:] == ['0', '0', '0'], 'Unexpected guest configuration')
-        custom = settings['id'].startswith('v2-custom')
-        if not custom:
-            check(runtime['JDK'].startswith('openjdk version "27"'), 'Unexpected JDK')
-        if 'jdk_build' in settings:
-            build = settings['jdk_build']
-            matches = (re.search(r'\bbuild ' + re.escape(build) + r'(?=[,)])', runtime['JDK'])
-                       if custom else f'build {build})' in runtime['JDK'])
-            check(matches, 'Unexpected JDK build')
-        if 'java_executable' in settings:
-            check(launch['command'][:1+len(settings['jvm'])] ==
-                  [settings['java_executable'], *settings['jvm']], 'Java launch differs from the suite configuration')
+        if not native:
+            custom = '-custom' in settings['id']
+            if not custom:
+                check(runtime['JDK'].startswith('openjdk version "27"'), 'Unexpected JDK')
+            if 'jdk_build' in settings:
+                build = settings['jdk_build']
+                matches = (re.search(r'\bbuild ' + re.escape(build) + r'(?=[,)])', runtime['JDK'])
+                           if custom else f'build {build})' in runtime['JDK'])
+                check(matches, 'Unexpected JDK build')
+            if 'java_executable' in settings:
+                check(launch['command'][:1+len(settings['jvm'])] ==
+                      [settings['java_executable'], *settings['jvm']], 'Java launch differs from the suite configuration')
         check(pg['server_version'].startswith('18.'), 'Unexpected PostgreSQL major version')
         if 'fixture_sha256' in settings:
             check(pg['server_version'].split()[0] == settings['postgres_version'], 'Unexpected PostgreSQL version')
@@ -287,12 +358,13 @@ def inspect_candidate(root, candidate, settings):
                   'Invalid fixture or workload hash inventory')
         check(all(pg[key] == value for key, value in settings['postgres'].items()),
               'PostgreSQL settings differ from the suite protocol')
-        check(info['flags'] == settings['jvm'], 'JVM flags differ from the suite protocol')
+        check(info['flags'] == ([] if native else settings['jvm']), 'JVM flags differ from the suite protocol')
         check(info['stabilize_seconds'] == settings['stabilize_seconds'], 'Stabilization mismatch')
         check(launch['environment']['PORTFOLIO_SEED_USERS'] == str(settings['users'])
               and launch['environment']['MARKET_POLL_INTERVAL_MS'] ==
               str(settings['quote_poll_seconds']*1000), 'Fixture configuration mismatch')
-        check(runtime['Stack JARs'], 'Stack runtime artifacts are missing')
+        if not native:
+            check(runtime['Stack JARs'], 'Stack runtime artifacts are missing')
         (run/'environment/complete.txt').stat()
         compatible = True
         check(info['status'] == 'completed' and info['postgres_stopped'] is True
@@ -374,10 +446,12 @@ def render(suite, root):
     candidates = suite['candidates']
     esc = escape
     settings = suite['protocol']
-    description = ('Custom experiment using protocol v2' if settings['id'].startswith('v2-custom')
-                   else 'Protocol v2')
+    version = settings['id'].split('-')[0]
+    description = (f'Custom experiment using protocol {version}' if '-custom' in settings['id']
+                   else f'Protocol {version}')
+    execution_rounds = suite.get('execution_rounds', settings['rounds'])
     introduction = (description + ' with synthetic market prices. '
-                    + ('Two rounds with shortened smoke windows.' if settings['id'].endswith('-preparation')
+                    + ('Shortened smoke windows.' if settings['id'].endswith('-preparation')
                        else 'Two sequential rounds per candidate.'))
     limitation = ''
     parts = [f"""<!doctype html>
@@ -410,7 +484,7 @@ when independently verified. Charts include completed phases with verified envir
         ('sustained', 'p99_ms', 'Sustained aggregate p99 (ms)'),
     ]:
         parts.append(chart(candidates, phase, key, f'{title} · lower is better'))
-    if settings['rounds']:
+    if execution_rounds > 1:
         parts.append('<h2>Sustained latency across rounds</h2><table><thead><tr>'
                      '<th scope="col">Candidate</th><th scope="col">p95 spread (ms)</th>'
                      '<th scope="col">p99 spread (ms)</th></tr></thead><tbody>')
@@ -419,7 +493,7 @@ when independently verified. Charts include completed phases with verified envir
             spreads = []
             for metric in ('p95_ms', 'p99_ms'):
                 values = [c['phases']['sustained'][metric] for c in runs]
-                spreads.append(display(max(values)-min(values) if len(values) == settings['rounds'] else None))
+                spreads.append(display(max(values)-min(values) if len(values) == execution_rounds else None))
             parts.append(f'<tr><th scope="row">{esc(LABELS[key])}</th><td>{spreads[0]}</td><td>{spreads[1]}</td></tr>')
         parts.append('</tbody></table>')
     labels = dict(startup='Startup', idle='Idle', light='Light load', warmup='Sustained warm-up',
@@ -455,13 +529,20 @@ when independently verified. Charts include completed phases with verified envir
         if 'round' in candidate:
             heading += f" · Round {candidate['round']}"
         parts.append(f'<h3>{esc(heading)}</h3><p>{esc(candidate["status"])} · {directory}</p>')
-        for name in ('Host', 'Guest', 'VM', 'Guest memory', 'Guest swap', 'JDK', 'PostgreSQL',
-                     'JVM flags', 'Java launch', 'Stack JARs'):
+        native = NATIVE.get(candidate['id'])
+        if native:
+            language, _ = native
+            runtime_names = (f'{language} build', f'{language} launch')
+            build_source = (f'guest/{language.lower()}-build.txt', f'{language} build metadata')
+        else:
+            runtime_names = ('JDK', 'JVM flags', 'Java launch', 'Stack JARs')
+            build_source = ('guest/effective-jvm-flags.txt', 'Effective JVM flags')
+        for name in ('Host', 'Guest', 'VM', 'Guest memory', 'Guest swap', 'PostgreSQL', *runtime_names):
             parts.append(f'<p><strong>{name}</strong><br>{display(candidate["runtime"].get(name))}</p>')
         links = []
         sources = [('environment/artifacts.txt', 'Bundle hashes'),
                    ('guest/postgres-settings.txt', 'Effective PostgreSQL settings'),
-                   ('guest/effective-jvm-flags.txt', 'Effective JVM flags'),
+                   build_source,
                    ('guest/samples.jsonl', 'Guest samples'),
                    ('load.json', 'Sustained slot observations')]
         if 'fixture_sha256' in settings:
@@ -537,6 +618,13 @@ def benchmark_logo_svg(x, y):
     )
 
 
+def featured_panel_geometry(candidate_count, rounds):
+    row_pitch = 39 if candidate_count == 5 else 48
+    last_bar_bottom = 52 + (candidate_count - 1) * row_pitch + (rounds - 1) * 20 + 14
+    panel_height = max(254, last_bar_bottom + 12)
+    return row_pitch, panel_height
+
+
 def featured_svg(suite):
     """Render a completed measurement suite using the same validated rows as HTML."""
     settings = suite['protocol']
@@ -555,30 +643,40 @@ def featured_svg(suite):
     os_name = 'Debian 13' if debian else 'Ubuntu' if ubuntu else 'Linux'
     postgres = settings.get('postgres_version') or '18'
     rounds = settings.get('rounds', 1)
-    runtime = 'HotSpot 27'
+    runtimes = ['HotSpot 27'] if any(key not in NATIVE for key in keys) else []
+    runtimes.extend(language for key, (language, _) in NATIVE.items() if key in keys)
+    runtime = ', '.join(runtimes)
+    if len(runtimes) == 2:
+        runtime = ' and '.join(runtimes)
+    elif len(runtimes) == 3:
+        runtime = f'{runtimes[0]}, {runtimes[1]} and {runtimes[2]}'
     rate = f"{settings['sustained_rate']:g}"
     subtitle_size = 23
     subtitle_fit = ''
-    if settings['id'] == 'v2-custom':
+    if '-custom' in settings['id']:
         digest = suite['configuration_sha256'][:12]
-        runtime = f'Custom experiment · {digest}'
+        runtime += f' · Custom experiment · {digest}'
         # Allow for fallback fonts beyond the 881 px Arial width of the fixed
         # text at 23 px. The variable fields contain mostly digits and hex.
-        estimated_width = 900 + 14 * (len(str(postgres)) + len(digest) + len(rate))
+        estimated_width = 900 + 14 * (len(str(postgres)) + len(runtime) + len(rate) - 26)
         subtitle_size = min(subtitle_size, math.floor(subtitle_size * 1036 / estimated_width))
         if subtitle_size < 23:
             fitted_width = estimated_width * subtitle_size / 23
             subtitle_fit = f' textLength="{fitted_width:.2f}" lengthAdjust="spacingAndGlyphs"'
+    elif len(runtimes) == 3:
+        subtitle_size = 21
     subtitle = f'{os_name} · 1 vCPU · 512 MiB · PostgreSQL {postgres} · {runtime}'
     subtitle += f' · {rate} RPS sustained'
     colors = ('#176b76', '#6844a5')
-    parts = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" '
+    row_pitch, panel_height = featured_panel_geometry(len(keys), rounds)
+    extra_height = panel_height - 254
+    parts = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 {760 + 2 * extra_height}" '
              'role="img" aria-labelledby="title desc">',
              '<title id="title">Framework Benchmarks</title>',
              '<desc id="desc">Readiness, application RSS, latency and guest memory headroom '
              'for each recorded run. Lower is better for readiness time, application RSS and latency. '
              'Higher is better for guest memory headroom.</desc>',
-             '<rect width="1200" height="760" fill="#f0f5fa"/>',
+             f'<rect width="1200" height="{760 + 2 * extra_height}" fill="#f0f5fa"/>',
              '<g font-family="Arial, Helvetica, sans-serif" fill="#12283e">',
              benchmark_logo_svg(36, 24),
              '<text x="128" y="58" font-size="39" font-weight="700">Framework Benchmarks</text>',
@@ -588,14 +686,14 @@ def featured_svg(suite):
         parts.append(f'<rect x="{x}" y="114" width="20" height="20" fill="{colors[index]}"/>'
                      f'<text x="{x+30}" y="131" font-size="20">Round {index+1}</text>')
     for index, (title, phase, metric, direction) in enumerate(metrics):
-        x, y = 36 + index % 2 * 574, 152 + index // 2 * 270
-        parts.append(f'<rect x="{x}" y="{y}" width="554" height="254" rx="12" fill="white"/>'
+        x, y = 36 + index % 2 * 574, 152 + index // 2 * (panel_height + 16)
+        parts.append(f'<rect x="{x}" y="{y}" width="554" height="{panel_height}" rx="12" fill="white"/>'
                      f'<text x="{x+20}" y="{y+34}" font-size="24" font-weight="700">{title}</text>'
                      f'<text x="{x+534}" y="{y+34}" font-size="18" text-anchor="end">'
                      f'{direction} is better</text>')
         scale = max(run['phases'][phase][metric] for run in runs) or 1
         for row, key in enumerate(keys):
-            top = y + 52 + row * 48
+            top = y + 52 + row * row_pitch
             parts.append(f'<text x="{x+20}" y="{top+22}" font-size="20">{LABELS[key]}</text>')
             for run in (run for run in runs if run['id'] == key):
                 value = run['phases'][phase][metric]
@@ -607,15 +705,64 @@ def featured_svg(suite):
                              f'<text x="{x+245+width:.2f}" y="{bar_y+13}" font-size="18">{value:.2f}</text>')
     # Preserve the Arial advances so fallback fonts cannot close the footer gap.
     parts.extend([
-        '<text x="36" y="710" font-size="19" textLength="780.46" lengthAdjust="spacingAndGlyphs">'
+        f'<text x="36" y="{710 + 2 * extra_height}" font-size="19" textLength="780.46" lengthAdjust="spacingAndGlyphs">'
         'Memory uses sampled peaks and minima. '
         'p99 includes client scheduling and SSH transport.</text>',
-        '<text x="36" y="738" font-size="19">Complete application stacks. '
-        'Jex and Quarkus use CoilBase for structure and persistence integration.</text>',
-        '<text x="1164" y="710" text-anchor="end" font-size="16" fill-opacity=".8" '
+        f'<text x="36" y="{738 + 2 * extra_height}" font-size="19">Complete application stacks. '
+        + ('Jex uses CoilBase' if suite.get('rust_comparison') else 'Jex and Quarkus use CoilBase')
+        + ' for structure and persistence integration.</text>',
+        '<a href="https://github.com/PVRLabs/framework-benchmarks">',
+        f'<text x="1164" y="{710 + 2 * extra_height}" text-anchor="end" font-size="16" fill-opacity=".8" '
         'textLength="321.91" lengthAdjust="spacingAndGlyphs">'
-        'github.com/PVRLabs/framework-benchmarks</text>',
+        'github.com/PVRLabs/framework-benchmarks</text></a>',
         '</g></svg>',
+    ])
+    return '\n'.join(parts) + '\n'
+
+
+def featured_overview_svg(suite):
+    """Add a two-round mean RSS summary above the full v3 comparison chart."""
+    chart = featured_svg(suite)
+    if chart is None:
+        return None
+    if suite['protocol']['id'] != 'v3':
+        raise ValueError('Expected a completed standard v3 comparison')
+    names = {candidate['id']: LABELS[candidate['id']] for candidate in suite['candidates']}
+    rows = math.ceil(len(names) / 4)
+    panel_height = 228 + (rows - 1) * 86
+    _, detail_panel_height = featured_panel_geometry(len(names), suite['protocol']['rounds'])
+    chart_height = 760 + 2 * (detail_panel_height - 254)
+    parts = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 {panel_height + chart_height}" '
+        'role="img" aria-labelledby="overview-title overview-description">',
+        '<title id="overview-title">Framework Benchmarks · Protocol v3</title>',
+        '<desc id="overview-description">Mean peak application RSS at 100 RPS and the full '
+        'two-round comparison of readiness, memory and latency.</desc>',
+        f'<rect width="1200" height="{panel_height + chart_height}" fill="#f0f5fa"/>',
+        '<g font-family="Arial, Helvetica, sans-serif" fill="#12283e">',
+        benchmark_logo_svg(36, 12),
+        '<text x="128" y="48" font-size="35" font-weight="700">Framework Benchmarks · Protocol v3</text>',
+        '<text x="128" y="82" font-size="23">Mean sampled peak app RSS at 100 RPS</text>',
+    ]
+    for index, (candidate, name) in enumerate(names.items()):
+        values = [run['phases']['sustained']['app_rss_mib']
+                  for run in suite['candidates'] if run['id'] == candidate]
+        if len(values) != 2:
+            raise ValueError('Expected two runs per v3 candidate')
+        x = 36 + index % 4 * 286
+        y = 106 + index // 4 * 86
+        parts.extend([
+            f'<rect x="{x}" y="{y}" width="270" height="74" rx="12" fill="white"/>',
+            f'<text x="{x+16}" y="{y+28}" font-size="20">{name}</text>',
+            f'<text x="{x+16}" y="{y+57}" font-size="24" font-weight="700">{sum(values)/len(values):.1f} MiB</text>',
+        ])
+    parts.extend([
+        f'<text x="36" y="{panel_height-19}" font-size="19">512 MiB VM, 1 vCPU, colocated PostgreSQL 18.7, '
+        'TLS disabled. Averages across two rounds.</text>',
+        '</g>',
+        f'<svg y="{panel_height}" width="1200" height="{chart_height}" viewBox="0 0 1200 {chart_height}" aria-labelledby="title desc">',
+        chart.split('\n', 1)[1].rstrip(),
+        '</svg>',
     ])
     return '\n'.join(parts) + '\n'
 
@@ -625,21 +772,27 @@ def regenerate(path, refresh=False):
     entries = suite['candidates']
     settings = suite.get('protocol', {})
     protocol_id = settings.get('id', '')
-    check(protocol_id in ('v2', 'v2-custom', 'v2-preparation', 'v2-custom-preparation'),
+    check(protocol_id.removesuffix('-preparation') in ('v2', 'v2-custom', 'v3', 'v3-custom'),
           'Historical results require the benchmark-v1 tagged implementation')
+    version = protocol_id.split('-')[0]
     config = benchmark_config.validate({key: settings[key] for key in benchmark_config.STANDARD
                                         if key in settings})
     check(suite.get('configuration_sha256') == benchmark_config.sha256(config),
           'JVM configuration hash mismatch')
-    expected_settings = protocol(protocol_id.endswith('-preparation'), config=config)
-    check(settings == expected_settings, 'Manifest settings differ from protocol v2')
-    roster = [(number, key) for number in range(1, settings['rounds']+1) for key in FOUR_CANDIDATE_STACKS]
+    expected_settings = protocol(protocol_id.endswith('-preparation'), config=config,
+                                 version=version)
+    check(settings == expected_settings, f'Manifest settings differ from protocol {version}')
+    stacks = suite_stacks(suite.get('go_comparison'), suite.get('rust_comparison'), suite.get('selection'))
+    rounds = suite.get('execution_rounds', settings['rounds'])
+    expected_rounds = 1 if 'selection' in suite and protocol_id.endswith('-preparation') else settings['rounds']
+    check(rounds == expected_rounds, 'Invalid number of execution rounds')
+    roster = [(number, key) for number in range(1, rounds+1) for key in stacks]
     candidates = {(c.get('round'), c['id']): c for c in entries}
     check(len(entries) == len(roster) and candidates.keys() == set(roster),
-          'Expected one entry per candidate in each protocol v2 round')
+          f'Expected one entry per candidate in each protocol {version} round')
     for number, key in roster:
         check(candidates[number, key]['evidence'] == f'{round_path(number)}/{key}',
-              'Unexpected protocol v2 evidence directory')
+              f'Unexpected protocol {version} evidence directory')
     suite['candidates'] = [inspect_candidate(path.parent, candidates[key], settings) for key in roster]
     verify_round_artifacts(path.parent, suite['candidates'])
     if suite['candidates']:
@@ -657,7 +810,8 @@ def regenerate(path, refresh=False):
         persist(path, suite)
     (path.parent/'report.html').write_text(render(suite, path.parent), encoding='utf-8')
     featured = path.parent/'featured.svg'
-    svg = featured_svg(suite)
+    svg = (featured_overview_svg(suite) if settings['id'] == 'v3' and 'selection' in suite
+           else featured_svg(suite))
     if svg is None:
         featured.unlink(missing_ok=True)
     else:
@@ -680,14 +834,15 @@ def verify_guest_storage(vm, guest_root):
           f'Found {filesystem or "no mount"}. Use /var/tmp/fb-runs on the Debian guest.')
 
 
-def run_suite(output, bundles, vm, guest_root, preparation=False, config_path=None, fail_fast=False):
-    stacks = FOUR_CANDIDATE_STACKS
+def run_suite(output, bundles, vm, guest_root, preparation=False, config_path=None, fail_fast=False,
+              go_comparison=False, rust_comparison=False, *, version='v2', selection=None):
+    stacks = suite_stacks(go_comparison, rust_comparison, selection)
     check(bundles.keys() == stacks.keys(), 'Expected exactly one bundle for each of: ' + ', '.join(stacks))
     fixture = runner.FIXTURE/'data/quotes-2026-09-30.csv'
     check(hashlib.sha256(fixture.read_bytes()).hexdigest() == PUBLIC_FIXTURE_SHA256,
           'The suite requires the public synthetic replay fixture')
     config = benchmark_config.load(config_path)
-    settings = protocol(preparation, config=config)
+    settings = protocol(preparation, config=config, version=version)
     host = platform.node()
     check(platform.system() == 'Linux', 'Run the suite on a Linux host')
     verify_guest_storage(vm, guest_root)
@@ -696,15 +851,23 @@ def run_suite(output, bundles, vm, guest_root, preparation=False, config_path=No
                        status='incomplete', phases={phase: {'status': 'incomplete'} for phase in PHASES},
                        failures=[])
                   for key in stacks]
+    execution_rounds = 1 if preparation and selection is not None else settings['rounds']
     if 'rounds' in settings:
         candidates = [dict(candidate, round=number,
                            evidence=f"{round_path(number)}/{candidate['id']}")
-                      for number in range(1, settings['rounds']+1) for candidate in candidates]
+                      for number in range(1, execution_rounds+1) for candidate in candidates]
     manifest = output/'suite.json'
     suite = dict(id=output.name, created_utc=datetime.now(timezone.utc).isoformat(),
                  host=host, vm=vm, protocol=settings, candidates=candidates, status='incomplete')
     if config is not None:
         suite['configuration_sha256'] = benchmark_config.sha256(config)
+    if go_comparison:
+        suite['go_comparison'] = True
+    if rust_comparison:
+        suite['rust_comparison'] = True
+    if selection is not None:
+        suite['selection'] = list(stacks)
+        suite['execution_rounds'] = execution_rounds
     persist(manifest, suite)
 
     def interrupted(signum, frame):
@@ -723,6 +886,8 @@ def run_suite(output, bundles, vm, guest_root, preparation=False, config_path=No
                     '--duration-seconds', str(settings['sustained_seconds']),
                     '--rate', str(settings['sustained_rate']), '--workers', str(settings['workers'])]
             args.append('--require-debian-13')
+            if version == 'v3':
+                args.append('--require-postgres-v3')
             if preparation:
                 args.append('--preparation')
             candidate['execution'] = 'running'
@@ -768,6 +933,11 @@ def main():
     run.add_argument('--config', type=Path, help='JSON configuration for a custom experiment')
     run.add_argument('--fail-fast', action='store_true', help='Stop after the first unsuccessful candidate')
     run.add_argument('--preparation', action='store_true')
+    run.add_argument('--protocol', choices=('v2', 'v3'), default='v3',
+                     help='Measurement protocol. v3 requires PostgreSQL ssl=off')
+    comparison = run.add_mutually_exclusive_group()
+    comparison.add_argument('--go-comparison', action='store_true', help='Compare Go with Jex, Quarkus and Spring Boot')
+    comparison.add_argument('--rust-comparison', action='store_true', help='Compare Rust, Go, Jex and Spring Boot')
     report = commands.add_parser('report')
     report.add_argument('manifest', type=Path)
     args = parser.parse_args()
@@ -778,7 +948,12 @@ def main():
             report.error(str(exc))
         print(args.manifest.parent/'report.html')
         return 0
-    stacks = FOUR_CANDIDATE_STACKS
+    selection = None if args.protocol == 'v2' or args.go_comparison or args.rust_comparison else [
+        item.partition('=')[0] for item in args.bundle]
+    try:
+        stacks = suite_stacks(args.go_comparison, args.rust_comparison, selection)
+    except ValueError as exc:
+        run.error(str(exc))
     bundles = {}
     for item in args.bundle:
         key, sep, bundle = item.partition('=')
@@ -789,7 +964,8 @@ def main():
         run.error('Expected exactly one bundle for each of: ' + ', '.join(stacks))
     try:
         return run_suite(args.output, bundles, args.vm, args.guest_run_root,
-                         args.preparation, args.config, args.fail_fast)
+                         args.preparation, args.config, args.fail_fast, args.go_comparison, args.rust_comparison,
+                         version=args.protocol, selection=selection)
     except ValueError as exc:
         run.error(str(exc))
 

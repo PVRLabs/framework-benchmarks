@@ -12,6 +12,9 @@ behavior before measurement.
 - [Quarkus + Jdbi](framework-benchmarks/quarkus-coilbase/README.md)
 - [Spring Boot + JDBC](market-replay-portfolio/app/)
 - [Micronaut Data JDBC](framework-benchmarks/micronaut-data-jdbc/README.md)
+- [Helidon Data JDBC](framework-benchmarks/helidon-data-jdbc/README.md)
+- [Go + net/http + pgxpool](framework-benchmarks/go-net-http/README.md)
+- [Rust + Axum + SQLx](framework-benchmarks/rust-axum/README.md)
 
 The implementations use Jex + CoilBase + Jdbi + HikariCP, Quarkus REST +
 CoilBase + Jdbi + Agroal, Spring Boot + Spring JDBC + HikariCP, and Micronaut
@@ -25,8 +28,9 @@ investment portfolio service with portfolio reads and updates, valuations,
 and periodic market price ingestion. These operations exercise HTTP, database
 access, transactions, and background processing.
 
-All four use the same PostgreSQL schema, correctness contract, and public
-synthetic replay. See the [v2 suite guide](framework-benchmarks/suite-v2.md).
+The candidates share the PostgreSQL schema, correctness contract, and public
+synthetic replay. See the [v3 suite guide](framework-benchmarks/suite-v3.md)
+and the [v2 suite guide](framework-benchmarks/suite-v2.md) for historical reproduction.
 
 ## Featured benchmark — v2
 

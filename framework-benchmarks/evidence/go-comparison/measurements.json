@@ -1,0 +1,251 @@
+{
+  "dataset": "Go comparison v2",
+  "source_created_utc": "2026-12-03T05:09:06.038893+00:00",
+  "source_suite_manifest_sha256": "16c42aa682ff447cd123f36e406740adae7171693cb81b7c1a4aa8605e16a149",
+  "source_report_sha256": "6dd46ecccc813225df8ee4e8fc488ccf5594fbd273df408977fceeeeded43963",
+  "source_chart_sha256": "83f26186b498a6686edb8be1acf18b95c9f9ab1916c0dbe9dde23ede3beed6e3",
+  "source_config_sha256": "1286b4fc34f4503a4fc2760466b8f408afed383580906f835df6e7ed63f0d59f",
+  "guest_cpu_method": "Guest /proc/stat phase-boundary counters; non-idle is 100 minus idle and includes I/O wait.",
+  "measurements": [
+    {
+      "round": 1,
+      "stack": "jex-coilbase",
+      "readiness_seconds": 4.7871509980000155,
+      "peak_app_rss_mib": 145.55859375,
+      "min_guest_available_mib": 194.4296875,
+      "p95_ms": 6.66153896600008,
+      "p99_ms": 9.417574852705002,
+      "guest_cpu_idle_pct": 64.38776068750342,
+      "guest_cpu_non_idle_pct": 35.612239312496584,
+      "guest_cpu_iowait_pct": 2.616454102578138,
+      "memory_samples": 180,
+      "workload": {
+        "offered": 18500,
+        "completed": 18500,
+        "successful": 18500,
+        "errors": 0,
+        "timeouts": 0,
+        "unsent": 0,
+        "achieved_rps": 100.0
+      },
+      "source_evidence_sha256": {
+        "guest/summary.json": "c74e0b3a4bb45e46c6f45d709d84fca4ded04bb14b33681431ca6253d627c6e6",
+        "guest/samples.jsonl": "1faca589dedda7277dbe1e7ccb09f5e1513333e9e57ae3bd83fc1962eb098c12",
+        "guest/measurement-start.json": "fe675be91a03c5ee59ca059bf8f9d82265a39b5720385403d99f36cbaea2ee94",
+        "guest/measurement-end.json": "d83dd402f61764633241152ec698b7dab89982da49c0adfc10ea20f8d4c5cea8",
+        "load.json": "b45f3c689cd5e29f461d158f9c82e12b3fd92299cc05c4e23d3e5e2fbd35adc9",
+        "run.json": "3886fd8a654502b156aaf96d4064a28c56fb09925d4efb5eac5379a312ec8b0a"
+      }
+    },
+    {
+      "round": 1,
+      "stack": "quarkus-coilbase",
+      "readiness_seconds": 6.388345926999932,
+      "peak_app_rss_mib": 203.40625,
+      "min_guest_available_mib": 134.46484375,
+      "p95_ms": 6.717156618833542,
+      "p99_ms": 8.947200607508421,
+      "guest_cpu_idle_pct": 64.20042527670248,
+      "guest_cpu_non_idle_pct": 35.799574723297525,
+      "guest_cpu_iowait_pct": 2.5952783381495013,
+      "memory_samples": 180,
+      "workload": {
+        "offered": 18500,
+        "completed": 18500,
+        "successful": 18500,
+        "errors": 0,
+        "timeouts": 0,
+        "unsent": 0,
+        "achieved_rps": 100.0
+      },
+      "source_evidence_sha256": {
+        "guest/summary.json": "e06438b5db9cad90214b115618a9379a26df6c30d6169ac5f430347b2e1eee49",
+        "guest/samples.jsonl": "0a8f807faba07f77a3d08a8828db3091ee8d264fce02fad4c9a12e622c757bbe",
+        "guest/measurement-start.json": "5997c3d4d48f763580b89c0dded59a1f2c8551aaaa29d7b69092ee9e0fbadd31",
+        "guest/measurement-end.json": "71c102a74f9c42f09818a27e893741101c209a619416d19e8963229741c8d004",
+        "load.json": "a6398c1b7107e51309832f639b7b644d652016ad4c05018c7f089018e255f434",
+        "run.json": "3886fd8a654502b156aaf96d4064a28c56fb09925d4efb5eac5379a312ec8b0a"
+      }
+    },
+    {
+      "round": 1,
+      "stack": "spring-boot",
+      "readiness_seconds": 11.15415085299992,
+      "peak_app_rss_mib": 227.5703125,
+      "min_guest_available_mib": 105.54296875,
+      "p95_ms": 6.618246901780367,
+      "p99_ms": 9.89406369626522,
+      "guest_cpu_idle_pct": 62.76090557702926,
+      "guest_cpu_non_idle_pct": 37.23909442297074,
+      "guest_cpu_iowait_pct": 2.6339039204859196,
+      "memory_samples": 180,
+      "workload": {
+        "offered": 18500,
+        "completed": 18500,
+        "successful": 18500,
+        "errors": 0,
+        "timeouts": 0,
+        "unsent": 0,
+        "achieved_rps": 100.0
+      },
+      "source_evidence_sha256": {
+        "guest/summary.json": "255c09e4f29945e73ef9eec535de0e63b623e3edcb34c3e9f39c4a9287639b09",
+        "guest/samples.jsonl": "3e2697739c64e43be91f73bc4d1715edf5183dca58da865ff951ffd29e4842eb",
+        "guest/measurement-start.json": "38f054607866593aeb33d69023a60edc28d8ad9e9003ea24a2d88a778f33e589",
+        "guest/measurement-end.json": "35db49dfbbb2de3abbcead600d645486fb0820b0f312f05ba332ca0b0d5a5163",
+        "load.json": "c8a1c0419c64e21c24538d6fc90f0403ff155c39854aac78a057dd8ad3d4ba62",
+        "run.json": "3886fd8a654502b156aaf96d4064a28c56fb09925d4efb5eac5379a312ec8b0a"
+      }
+    },
+    {
+      "round": 1,
+      "stack": "go-net-http",
+      "readiness_seconds": 0.46581155800004126,
+      "peak_app_rss_mib": 16.1015625,
+      "min_guest_available_mib": 310.2265625,
+      "p95_ms": 6.022924091666937,
+      "p99_ms": 7.543673273175955,
+      "guest_cpu_idle_pct": 66.77929155313352,
+      "guest_cpu_non_idle_pct": 33.22070844686648,
+      "guest_cpu_iowait_pct": 2.6321525885558583,
+      "memory_samples": 181,
+      "workload": {
+        "offered": 18500,
+        "completed": 18500,
+        "successful": 18500,
+        "errors": 0,
+        "timeouts": 0,
+        "unsent": 0,
+        "achieved_rps": 100.0
+      },
+      "source_evidence_sha256": {
+        "guest/summary.json": "1d1e3b263f03003893f7de9fd04ecde9ba1208dbcf90ef8e94f54ba1ef8a62b7",
+        "guest/samples.jsonl": "56de7f952c8a4f9adbb3b62cb5b431d0f805951f07ce7b5b626ed72f78faafc9",
+        "guest/measurement-start.json": "b7483fcf8f1eb054f4a3e2c6f9ab457b4cd618ce735b9cb74ea190858c798a7b",
+        "guest/measurement-end.json": "b872270113b1375ff2b4d13413b81c292f4b03f3428ad0a1ba0611a66e6c88f4",
+        "load.json": "fa3f28aa2494fd1c208e522c064f7e782b535245797e1212b9afe1df3d52113f",
+        "run.json": "3886fd8a654502b156aaf96d4064a28c56fb09925d4efb5eac5379a312ec8b0a"
+      }
+    },
+    {
+      "round": 2,
+      "stack": "jex-coilbase",
+      "readiness_seconds": 5.068875052000067,
+      "peak_app_rss_mib": 162.4375,
+      "min_guest_available_mib": 176.21484375,
+      "p95_ms": 6.370251998305321,
+      "p99_ms": 9.07917320728302,
+      "guest_cpu_idle_pct": 63.07692307692308,
+      "guest_cpu_non_idle_pct": 36.92307692307692,
+      "guest_cpu_iowait_pct": 2.548076923076923,
+      "memory_samples": 181,
+      "workload": {
+        "offered": 18500,
+        "completed": 18500,
+        "successful": 18500,
+        "errors": 0,
+        "timeouts": 0,
+        "unsent": 0,
+        "achieved_rps": 100.0
+      },
+      "source_evidence_sha256": {
+        "guest/summary.json": "1a36a04b71bb2fc64827b143c94f2d07c9a567094a6f3cd2b5b34b5396e2bfb6",
+        "guest/samples.jsonl": "1617b05533facd34ad138c8e09052f253450f77b6549f0530e8ad677fa79059b",
+        "guest/measurement-start.json": "235469559a966d440a239d286845e7b24b37c5b03c56c517ac3d1b3bf3afdaa0",
+        "guest/measurement-end.json": "a48a5d46620f37599f363f1dfc951b5d7e9281226d61807f90a560d4054f9516",
+        "load.json": "9c797c807deb1a973516a60853ad9358b2b872e51f9c4a90318d8b3cdeebb2c5",
+        "run.json": "3886fd8a654502b156aaf96d4064a28c56fb09925d4efb5eac5379a312ec8b0a"
+      }
+    },
+    {
+      "round": 2,
+      "stack": "quarkus-coilbase",
+      "readiness_seconds": 6.368839172999742,
+      "peak_app_rss_mib": 199.51171875,
+      "min_guest_available_mib": 127.484375,
+      "p95_ms": 6.7374990321695805,
+      "p99_ms": 8.790562395006418,
+      "guest_cpu_idle_pct": 64.8743169398907,
+      "guest_cpu_non_idle_pct": 35.125683060109296,
+      "guest_cpu_iowait_pct": 2.622950819672131,
+      "memory_samples": 180,
+      "workload": {
+        "offered": 18500,
+        "completed": 18500,
+        "successful": 18500,
+        "errors": 0,
+        "timeouts": 0,
+        "unsent": 0,
+        "achieved_rps": 100.0
+      },
+      "source_evidence_sha256": {
+        "guest/summary.json": "f6bd2b765018b60d720bf2ef730dc429f9ac8cc7ea78d9a8270747af89913279",
+        "guest/samples.jsonl": "f5f1ea7168da0a6ade83f30cbca47ae97c7113f3dea83f8bdcc99c02ccb92f0c",
+        "guest/measurement-start.json": "ac72b78034176831217542b53d3baaf5e328eeaa8d879290b3812d05954e318d",
+        "guest/measurement-end.json": "b8f27ca78e9ed3fb07225fbe608e11960ef465f73e7c1219e1470dc57cb00466",
+        "load.json": "0e13387d5b4cace6768b000bae7352b857060cc14594b6873f7448f1d67aa6ee",
+        "run.json": "3886fd8a654502b156aaf96d4064a28c56fb09925d4efb5eac5379a312ec8b0a"
+      }
+    },
+    {
+      "round": 2,
+      "stack": "spring-boot",
+      "readiness_seconds": 11.093763362000118,
+      "peak_app_rss_mib": 230.28515625,
+      "min_guest_available_mib": 105.47265625,
+      "p95_ms": 6.7932093515992165,
+      "p99_ms": 9.959833230823278,
+      "guest_cpu_idle_pct": 64.62869747186245,
+      "guest_cpu_non_idle_pct": 35.37130252813755,
+      "guest_cpu_iowait_pct": 2.6582206888750637,
+      "memory_samples": 180,
+      "workload": {
+        "offered": 18500,
+        "completed": 18500,
+        "successful": 18500,
+        "errors": 0,
+        "timeouts": 0,
+        "unsent": 0,
+        "achieved_rps": 100.0
+      },
+      "source_evidence_sha256": {
+        "guest/summary.json": "492cba0333f760fbfb3a1826da0bc99e3ea3c8faa4f51b898a116ac3dec30bdd",
+        "guest/samples.jsonl": "5d7d7433c2f4c5892e10e8f97d0ceb7b1bf05c0b41151c25d98eb1cbc896327d",
+        "guest/measurement-start.json": "393ab2d00d984eda759b75bce0d9e53547fa899f6e7521f48e73ea7e8d228f8c",
+        "guest/measurement-end.json": "967d036384dd52aca15341f2cd993b4d597d334d8dd8185c137de47c8dddcd0e",
+        "load.json": "e9de4d3352a1f756dfe2949c407f204f2f220e3b84ea97f483a4271d27a9a38d",
+        "run.json": "3886fd8a654502b156aaf96d4064a28c56fb09925d4efb5eac5379a312ec8b0a"
+      }
+    },
+    {
+      "round": 2,
+      "stack": "go-net-http",
+      "readiness_seconds": 0.46817908299999544,
+      "peak_app_rss_mib": 15.98046875,
+      "min_guest_available_mib": 309.390625,
+      "p95_ms": 6.05523306876421,
+      "p99_ms": 7.4429321102797985,
+      "guest_cpu_idle_pct": 66.73911862196381,
+      "guest_cpu_non_idle_pct": 33.26088137803619,
+      "guest_cpu_iowait_pct": 2.6408737705808836,
+      "memory_samples": 180,
+      "workload": {
+        "offered": 18500,
+        "completed": 18500,
+        "successful": 18500,
+        "errors": 0,
+        "timeouts": 0,
+        "unsent": 0,
+        "achieved_rps": 100.0
+      },
+      "source_evidence_sha256": {
+        "guest/summary.json": "2976188a2594d4792966652662514f9b61bb72e52683bf6f1f698d1519738588",
+        "guest/samples.jsonl": "63a4a48e3807e1deede45011ec367735e08c043d1ae3ca748bfa688f3fcd34e3",
+        "guest/measurement-start.json": "18eae1d718648eadcc543a8e331210bc1795016f227ce416f7f24f11d66a38d6",
+        "guest/measurement-end.json": "cd14a41bf0cef0636183d585e9bfa0b244d129f26601f819845510dd1c8ccaaf",
+        "load.json": "09410b2820737f909e9649c9f01f963b1a7b4861eadd9896e71c6487608fe965",
+        "run.json": "3886fd8a654502b156aaf96d4064a28c56fb09925d4efb5eac5379a312ec8b0a"
+      }
+    }
+  ]
+}

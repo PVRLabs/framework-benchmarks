@@ -92,7 +92,7 @@ done
 Stop the correctness tunnel once finished. Smoke both rounds with short windows:
 
 ```sh
-python3 framework-benchmarks/scripts/colocated-suite.py run --vm fb-debian-v1 \
+python3 framework-benchmarks/scripts/colocated-suite.py run --protocol v2 --vm fb-debian-v1 \
   --guest-run-root /var/tmp/fb-runs \
   --preparation --fail-fast --output work/v2-preparation \
   --bundle jex-coilbase=/var/tmp/fb-v1-review/jex-coilbase \
@@ -112,6 +112,18 @@ Before deploying bundles, run `tools/provision-benchmark-storage.sh fb-debian-v1
 against the started guest. This installs a persistent disk-backed `/tmp` on
 the 512 MiB guest and verifies it after a cold boot. The helper accepts the
 name of your benchmark VM if it differs.
+
+## Restore PostgreSQL TLS after v3
+
+On the disposable guest, use the current `prepare-postgres.sh --protocol-v2`
+to remove the maintained v3 TLS profile. If the experimental v3 branch used
+`ALTER SYSTEM SET ssl = off`, start PostgreSQL and clear that override with
+`ALTER SYSTEM RESET ssl` as the PostgreSQL administrator. Restore the original
+base TLS profile if it was edited directly. Restart PostgreSQL, verify
+`SHOW ssl` returns `on`, then stop the database before running the suite.
+
+For exact historical v2 application artifacts and reproduction instructions,
+use the [benchmark-v2 tag](https://github.com/PVRLabs/framework-benchmarks/tree/benchmark-v2).
 
 ## Run after review
 

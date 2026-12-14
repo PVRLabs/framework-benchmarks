@@ -12,6 +12,15 @@ shared_buffers = '16MB'
 work_mem = '1MB'
 maintenance_work_mem = '16MB'
 CONF
+case "${1:---protocol-v3}" in
+    --protocol-v3)
+        printf 'ssl = off\n' > /etc/postgresql/18/main/conf.d/99-framework-benchmarks-v3.conf
+        ;;
+    --protocol-v2)
+        rm -f /etc/postgresql/18/main/conf.d/99-framework-benchmarks-v3.conf
+        ;;
+    *) echo 'Expected --protocol-v2 or --protocol-v3' >&2; exit 2 ;;
+esac
 systemctl restart postgresql@18-main
 sudo -u postgres psql -X -v ON_ERROR_STOP=1 <<'SQL'
 DO $$ BEGIN

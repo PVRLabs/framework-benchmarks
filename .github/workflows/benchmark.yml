@@ -1,7 +1,16 @@
-name: JVM Benchmark
+name: Protocol v3 Benchmark
 
 on:
   workflow_dispatch:
+    inputs:
+      candidates:
+        description: Space-separated candidate IDs
+        type: string
+        default: jex-coilbase spring-boot quarkus-coilbase micronaut-data-jdbc helidon-data-jdbc go-net-http rust-axum
+      measure:
+        description: Run two measured rounds after successful preparation
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -9,10 +18,13 @@ permissions:
 jobs:
   benchmark:
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 150
     env:
       BENCHMARK_VM: fb-debian-v1
-      BENCHMARK_BUNDLES: /var/tmp/fb-v1-ci
+      BENCHMARK_BUNDLES: /var/tmp/fb-v3-ci
+      BENCHMARK_CANDIDATES: ${{ inputs.candidates }}
+      GOTOOLCHAIN: go1.27.5
+      RUSTUP_TOOLCHAIN: 1.100.1
     defaults:
       run:
         shell: bash
@@ -40,22 +52,20 @@ jobs:
           echo "$RUNNER_TEMP/lima/bin" >> "$GITHUB_PATH"
       - name: Build benchmark applications
         run: |
-          archive="$RUNNER_TEMP/build-jdk.tar.gz"
-          url=https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.4.1%2B1
-          file=OpenJDK25U-jdk_x64_linux_hotspot_25.0.4.1_1.tar.gz
-          curl -fLsS --retry 3 "$url/$file" -o "$archive"
-          digest=$(curl -fLsS --retry 3 "$url/$file.sha256.txt" | cut -d ' ' -f 1)
-          printf '%s  %s\n' "$digest" "$archive" | sha256sum -c -
-          tar -xzf "$archive" -C "$RUNNER_TEMP"
-          export JAVA_HOME="$RUNNER_TEMP/jdk-25.0.4.1+1"
+          archive="$RUNNER_TEMP/fb-jdk.tar.gz"
+          curl -fLsS --retry 3 https://download.java.net/java/GA/jdk27/55ce5470a6294008af0057ff4626d0e5/35/GPL/openjdk-27_linux-x64_bin.tar.gz -o "$archive"
+          printf '%s  %s\n' 95fc37eb3a18a27a26d5904c2d89d52bace8dafa9a078ca27f4747fbc4bf070b "$archive" | sha256sum -c -
+          export JAVA_HOME="$RUNNER_TEMP/jdk-27"
+          mkdir "$JAVA_HOME"
+          tar -xzf "$archive" -C "$JAVA_HOME" --strip-components=1
           export PATH="$JAVA_HOME/bin:$PATH"
           echo "JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
           echo "$JAVA_HOME/bin" >> "$GITHUB_PATH"
-          mvn --version
-          mvn -B -f market-replay-portfolio/app/pom.xml package
-          mvn -B -f framework-benchmarks/jex-coilbase/pom.xml package
-          mvn -B -f framework-benchmarks/quarkus-coilbase/pom.xml package
-          mvn -B -f framework-benchmarks/micronaut-data-jdbc/pom.xml package
+          read -r -a candidates <<< "$BENCHMARK_CANDIDATES"
+          if [[ " ${candidates[*]} " == *" rust-axum "* ]]; then
+            rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+          fi
+          bash framework-benchmarks/scripts/build-v3-bundles.sh "$RUNNER_TEMP/bundles" "${candidates[@]}"
       - name: Provision the Debian v1 guest
         run: |
           mkdir -p "$BENCHMARK_OUTPUT"
@@ -65,52 +75,39 @@ jobs:
           grep -E '^Hypervisor vendor:[[:space:]]+KVM' "$BENCHMARK_OUTPUT/guest-cpu.txt"
           tools/provision-benchmark-storage.sh "$BENCHMARK_VM"
           jdk="$RUNNER_TEMP/fb-jdk.tar.gz"
-          curl -fLsS --retry 3 https://download.java.net/java/GA/jdk27/55ce5470a6294008af0057ff4626d0e5/35/GPL/openjdk-27_linux-x64_bin.tar.gz -o "$jdk"
-          printf '%s  %s\n' 95fc37eb3a18a27a26d5904c2d89d52bace8dafa9a078ca27f4747fbc4bf070b "$jdk" | sha256sum -c -
           tools/vm.sh put "$BENCHMARK_VM" "$jdk" /var/tmp/fb-jdk.tar.gz
           tools/vm.sh put "$BENCHMARK_VM" framework-benchmarks/scripts /tmp/fb-setup
           tools/vm.sh exec "$BENCHMARK_VM" sudo bash /tmp/fb-setup/setup-vm.sh
-      - name: Deploy the four candidate bundles
+      - name: Deploy candidate bundles
         run: |
-          bundles="$RUNNER_TEMP/bundles"
-          mkdir -p "$bundles"/{jex-coilbase,quarkus-coilbase,micronaut-data-jdbc}
-          cp -a framework-benchmarks/jex-coilbase/target/{portfolio-jex-coilbase.jar,lib} "$bundles/jex-coilbase/"
-          cp -a framework-benchmarks/quarkus-coilbase/target/quarkus-app "$bundles/quarkus-coilbase/"
-          cp -a framework-benchmarks/micronaut-data-jdbc/target/distribution/. "$bundles/micronaut-data-jdbc/"
-          java -Djarmode=tools -jar market-replay-portfolio/app/target/market-replay-portfolio-0.1.0-SNAPSHOT.jar \
-            extract --destination "$bundles/spring-boot"
-          mv "$bundles/spring-boot/"{market-replay-portfolio-0.1.0-SNAPSHOT,application}.jar
-          for candidate in jex-coilbase quarkus-coilbase spring-boot micronaut-data-jdbc; do
-            cp framework-benchmarks/scripts/colocated-guest.py tools/benchmark-preflight.py "$bundles/$candidate/"
-            tools/prepare.sh "$BENCHMARK_VM" "$bundles/$candidate" "$BENCHMARK_BUNDLES/$candidate" \
+          read -r -a candidates <<< "$BENCHMARK_CANDIDATES"
+          for candidate in "${candidates[@]}"; do
+            tools/prepare.sh "$BENCHMARK_VM" "$RUNNER_TEMP/bundles/$candidate" "$BENCHMARK_BUNDLES/$candidate" \
               "$BENCHMARK_OUTPUT/deployment/$candidate"
           done
       - name: Verify candidate correctness
         run: |
-          tools/vm.sh exec "$BENCHMARK_VM" sudo systemctl start postgresql@18-main
-          tools/vm.sh tunnel "$BENCHMARK_VM" 15432 5432 &
-          tunnel=$!
-          trap 'kill "$tunnel" 2>/dev/null || true' EXIT
-          for attempt in {1..30}; do
-            if pg_isready -q -h 127.0.0.1 -p 15432; then break; fi
-            sleep 1
-          done
-          pg_isready -h 127.0.0.1 -p 15432
-          for candidate in spring quarkus jex micronaut; do
-            args=()
-            if [[ "$candidate" != spring ]]; then args+=("--$candidate"); fi
-            python3 framework-benchmarks/scripts/verify-postgres.py --vm "$BENCHMARK_VM" \
-              --output "$BENCHMARK_OUTPUT/correctness/$candidate" "${args[@]}"
-          done
-          tools/vm.sh exec "$BENCHMARK_VM" sudo systemctl stop postgresql@18-main
-      - name: Run preparation and benchmark measurements
+          read -r -a candidates <<< "$BENCHMARK_CANDIDATES"
+          bash framework-benchmarks/scripts/verify-v3-candidates.sh "$BENCHMARK_VM" "$RUNNER_TEMP/bundles" \
+            "$BENCHMARK_OUTPUT/correctness" "${candidates[@]}"
+      - name: Run shortened preparation suite
         run: |
+          read -r -a candidates <<< "$BENCHMARK_CANDIDATES"
           suite=(python3 framework-benchmarks/scripts/colocated-suite.py run
-            --fail-fast --vm "$BENCHMARK_VM" --guest-run-root /var/tmp/fb-runs)
-          for candidate in jex-coilbase quarkus-coilbase spring-boot micronaut-data-jdbc; do
+            --protocol v3 --fail-fast --vm "$BENCHMARK_VM" --guest-run-root /var/tmp/fb-runs)
+          for candidate in "${candidates[@]}"; do
             suite+=(--bundle "$candidate=$BENCHMARK_BUNDLES/$candidate")
           done
           "${suite[@]}" --preparation --output "$BENCHMARK_OUTPUT/preparation"
+      - name: Run two measured rounds
+        if: ${{ inputs.measure }}
+        run: |
+          read -r -a candidates <<< "$BENCHMARK_CANDIDATES"
+          suite=(python3 framework-benchmarks/scripts/colocated-suite.py run
+            --protocol v3 --fail-fast --vm "$BENCHMARK_VM" --guest-run-root /var/tmp/fb-runs)
+          for candidate in "${candidates[@]}"; do
+            suite+=(--bundle "$candidate=$BENCHMARK_BUNDLES/$candidate")
+          done
           "${suite[@]}" --output "$BENCHMARK_OUTPUT/measurement"
       - name: Collect Lima diagnostics on failure
         if: ${{ failure() }}

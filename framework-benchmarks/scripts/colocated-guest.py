@@ -20,7 +20,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--bundle', type=Path, required=True)
     p.add_argument('--output', type=Path, required=True)
-    p.add_argument('--candidate', choices=['jex-coilbase', 'quarkus-coilbase', 'spring-boot', 'micronaut-data-jdbc'], default='jex-coilbase')
+    p.add_argument('--candidate', choices=['jex-coilbase', 'quarkus-coilbase', 'spring-boot', 'micronaut-data-jdbc', 'helidon-data-jdbc', 'vertx', 'go-net-http', 'rust-axum'], default='jex-coilbase')
     p.add_argument('--fixture-url', default='http://127.0.0.1:8090/quotes')
     p.add_argument('--java-command', required=True, help='encoded JVM command from the host runner')
     p.add_argument('--idle-seconds', type=int, default=30)
@@ -29,9 +29,13 @@ def main():
     p.add_argument('--measurement-seconds', type=int)
     p.add_argument('--warmup-seconds', type=int, default=0)
     p.add_argument('--suite-light-seconds', type=int)
+    p.add_argument('--require-postgres-v3', action='store_true')
     p.add_argument('--require-debian-13', action='store_true')
     a = p.parse_args()
     java, *flags = json.loads(base64.urlsafe_b64decode(a.java_command))
+    go = a.candidate == 'go-net-http'
+    native = {'go-net-http': ('fb-go-http', 'go-build.txt'),
+              'rust-axum': ('fb-rust-axum', 'rust-build.txt')}.get(a.candidate)
     java_env = dict(os.environ)
     for variable in ('JAVA_TOOL_OPTIONS', 'JDK_JAVA_OPTIONS', '_JAVA_OPTIONS'):
         java_env.pop(variable, None)
@@ -76,7 +80,7 @@ def main():
                 errors.append('sampler: '+repr(e))
                 done.set()
             done.wait(1)
-    summary = dict(candidate=a.candidate, flags=flags, idle_seconds=a.idle_seconds,
+    summary = dict(candidate=a.candidate, flags=[] if native else flags, idle_seconds=a.idle_seconds,
                    stabilize_seconds=a.stabilize_seconds, errors=errors)
     thread = None
     def interrupt(signum, frame):
@@ -89,11 +93,12 @@ def main():
         lock = open('/run/framework-benchmarks.lock', 'w')
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         run('sha256sum', '--check', 'SHA256SUMS', cwd=a.bundle, stdout=sp.DEVNULL)
-        if sp.check_output(['pgrep','-x','java'], text=True).strip():
-            raise RuntimeError('another JVM is running')
-    except sp.CalledProcessError as e:
-        if e.cmd[0] != 'pgrep' or e.returncode != 1:
-            errors.append(repr(e))
+        for process in ('java', 'fb-go-http', 'fb-rust-axum'):
+            result = sp.run(['pgrep', '-x', process], stdout=sp.DEVNULL)
+            if result.returncode == 0:
+                raise RuntimeError(f'another {process} process is running')
+            if result.returncode != 1:
+                result.check_returncode()
     except Exception as e:
         errors.append(repr(e))
     if errors:
@@ -112,8 +117,11 @@ def main():
         assert os.cpu_count() == 1
         assert 440000 < int(next(x.split()[1] for x in mem.splitlines() if x.startswith('MemTotal:'))) < 524288
         capture('environment.txt','bash','-c','uname -a; lscpu; free -k; cat /proc/swaps; cat /etc/os-release; df -h /')
-        capture('java.txt',java,'-version',env=java_env)
-        capture('effective-jvm-flags.txt',java,*flags,'-XX:+PrintFlagsFinal','-version',env=java_env)
+        if native:
+            capture(native[1], str(a.bundle/native[0]), '--build-info')
+        else:
+            capture('java.txt',java,'-version',env=java_env)
+            capture('effective-jvm-flags.txt',java,*flags,'-XX:+PrintFlagsFinal','-version',env=java_env)
         capture('kernel-before.log','journalctl','-k','--no-pager')
         capture('vmstat-before.txt','cat','/proc/vmstat')
         thread = threading.Thread(target=sampler)
@@ -131,16 +139,44 @@ def main():
         run('sudo','-u','postgres','createdb','-O','fb_baseline','fb_baseline')
         capture('postgres-settings.txt','sudo','-u','postgres','psql','-X','-c',
                 "SELECT name,setting,unit,source FROM pg_settings ORDER BY name")
+        if a.require_postgres_v3:
+            package = sp.check_output(['dpkg-query', '-W', '-f=${Version}', 'postgresql-18'], text=True)
+            if package != '18.7-1.pgdg13+5':
+                raise RuntimeError(f'Unexpected PostgreSQL package {package}')
+            client = ['psql', '-X', '-w', '-qAt', '-h', '127.0.0.1',
+                      '-U', 'fb_baseline', '-d', 'fb_baseline']
+            client_env = {**os.environ, 'PGSSLMODE': 'disable', 'PGGSSENCMODE': 'disable'}
+            wrong = sp.run([*client, '-c', 'SELECT 1'],
+                           env={**client_env, 'PGPASSWORD': 'incorrect-benchmark-password'},
+                           capture_output=True, text=True)
+            if wrong.returncode != 2:
+                raise RuntimeError('PostgreSQL accepted a client with the wrong password')
+            transport = sp.check_output([*client, '-c', (
+                "SELECT current_setting('ssl') = 'off' AND inet_client_addr() = '127.0.0.1' "
+                "AND inet_server_addr() = '127.0.0.1' AND NOT ssl "
+                "FROM pg_stat_ssl WHERE pid = pg_backend_pid()"
+            )], env={**client_env, 'PGPASSWORD': 'fb_baseline'}, text=True).strip()
+            if transport != 't':
+                raise RuntimeError('Protocol v3 requires PostgreSQL ssl=off and plaintext TCP loopback')
+            save('postgres-v3.json', dict(package=package, ssl='off', address='127.0.0.1',
+                                          password_required=True))
         phase = 'postgres-only'
         time.sleep(3)
-        jars = {'jex-coilbase':'portfolio-jex-coilbase.jar','quarkus-coilbase':'quarkus-app/quarkus-run.jar','spring-boot':'application.jar',
-                'micronaut-data-jdbc':'portfolio-micronaut-data-jdbc.jar'}
-        command = [java,*flags,'-Xlog:gc:file='+str(out/'gc.log'),'-jar',str(a.bundle/jars[a.candidate])]
         env = dict(java_env, SERVER_PORT='8080', MARKET_DB_URL='jdbc:postgresql://127.0.0.1:5432/fb_baseline',
                    MARKET_DB_USER='fb_baseline', MARKET_DB_PASSWORD='fb_baseline', PORTFOLIO_SEED_USERS='1000',
-                   MARKET_FIXTURE_URL=a.fixture_url, MARKET_POLL_ENABLED='true',
+                   POOL_MAX_SIZE='4', MARKET_FIXTURE_URL=a.fixture_url, MARKET_POLL_ENABLED='true',
                    MARKET_POLL_INTERVAL_MS='60000', MARKET_POLL_INITIAL_DELAY_MS='0')
-        save('launch.json',dict(command=command,environment={k:v for k,v in env.items() if k.startswith(('MARKET_','PORTFOLIO_','SERVER_'))}))
+        if native:
+            command = [str(a.bundle/native[0])]
+        if go:
+            for variable in ('GOGC', 'GOMEMLIMIT', 'GOMAXPROCS', 'GODEBUG'):
+                env.pop(variable, None)
+        if not native:
+            jars = {'jex-coilbase':'portfolio-jex-coilbase.jar','quarkus-coilbase':'quarkus-app/quarkus-run.jar','spring-boot':'application.jar',
+                    'micronaut-data-jdbc':'portfolio-micronaut-data-jdbc.jar',
+                    'helidon-data-jdbc':'portfolio-helidon-data-jdbc.jar', 'vertx':'portfolio-vertx.jar'}
+            command = [java,*flags,'-Xlog:gc:file='+str(out/'gc.log'),'-jar',str(a.bundle/jars[a.candidate])]
+        save('launch.json',dict(command=command,environment={k:v for k,v in env.items() if k == 'POOL_MAX_SIZE' or k.startswith(('MARKET_','PORTFOLIO_','SERVER_'))}))
         phase = 'startup'
         started = time.monotonic()
         summary['launch_monotonic'] = started
@@ -167,6 +203,18 @@ def main():
             portfolio = json.load(r)
         assert portfolio['userId'] == 1 and len(portfolio['holdings']) == 3
         save('portfolio.json',portfolio)
+        if a.require_postgres_v3:
+            sessions = sp.check_output(['sudo', '-u', 'postgres', 'psql', '-X', '-qAt', '-c',
+                "SELECT count(*), count(*) FILTER (WHERE a.client_addr = '127.0.0.1' AND "
+                "NOT s.ssl AND NOT g.encrypted) FROM pg_stat_activity a "
+                "JOIN pg_stat_ssl s USING (pid) JOIN pg_stat_gssapi g USING (pid) "
+                "WHERE a.datname = 'fb_baseline' AND a.usename = 'fb_baseline'"],
+                text=True).strip()
+            total, plaintext = map(int, sessions.split('|'))
+            if not 1 <= total <= 4 or total != plaintext:
+                raise RuntimeError(f'Expected one to four plaintext loopback application sessions: {sessions}')
+            save('postgres-v3.json', dict(package=package, ssl='off', address='127.0.0.1',
+                                          password_required=True, application_sessions=total))
         phase = 'stabilize'
         time.sleep(a.stabilize_seconds)
         phase = 'idle'
