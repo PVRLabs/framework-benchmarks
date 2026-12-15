@@ -720,53 +720,6 @@ def featured_svg(suite):
     return '\n'.join(parts) + '\n'
 
 
-def featured_overview_svg(suite):
-    """Add a two-round mean RSS summary above the full v3 comparison chart."""
-    chart = featured_svg(suite)
-    if chart is None:
-        return None
-    if suite['protocol']['id'] != 'v3':
-        raise ValueError('Expected a completed standard v3 comparison')
-    names = {candidate['id']: LABELS[candidate['id']] for candidate in suite['candidates']}
-    rows = math.ceil(len(names) / 4)
-    panel_height = 228 + (rows - 1) * 86
-    _, detail_panel_height = featured_panel_geometry(len(names), suite['protocol']['rounds'])
-    chart_height = 760 + 2 * (detail_panel_height - 254)
-    parts = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 {panel_height + chart_height}" '
-        'role="img" aria-labelledby="overview-title overview-description">',
-        '<title id="overview-title">Framework Benchmarks · Protocol v3</title>',
-        '<desc id="overview-description">Mean peak application RSS at 100 RPS and the full '
-        'two-round comparison of readiness, memory and latency.</desc>',
-        f'<rect width="1200" height="{panel_height + chart_height}" fill="#f0f5fa"/>',
-        '<g font-family="Arial, Helvetica, sans-serif" fill="#12283e">',
-        benchmark_logo_svg(36, 12),
-        '<text x="128" y="48" font-size="35" font-weight="700">Framework Benchmarks · Protocol v3</text>',
-        '<text x="128" y="82" font-size="23">Mean sampled peak app RSS at 100 RPS</text>',
-    ]
-    for index, (candidate, name) in enumerate(names.items()):
-        values = [run['phases']['sustained']['app_rss_mib']
-                  for run in suite['candidates'] if run['id'] == candidate]
-        if len(values) != 2:
-            raise ValueError('Expected two runs per v3 candidate')
-        x = 36 + index % 4 * 286
-        y = 106 + index // 4 * 86
-        parts.extend([
-            f'<rect x="{x}" y="{y}" width="270" height="74" rx="12" fill="white"/>',
-            f'<text x="{x+16}" y="{y+28}" font-size="20">{name}</text>',
-            f'<text x="{x+16}" y="{y+57}" font-size="24" font-weight="700">{sum(values)/len(values):.1f} MiB</text>',
-        ])
-    parts.extend([
-        f'<text x="36" y="{panel_height-19}" font-size="19">512 MiB VM, 1 vCPU, colocated PostgreSQL 18.7, '
-        'TLS disabled. Averages across two rounds.</text>',
-        '</g>',
-        f'<svg y="{panel_height}" width="1200" height="{chart_height}" viewBox="0 0 1200 {chart_height}" aria-labelledby="title desc">',
-        chart.split('\n', 1)[1].rstrip(),
-        '</svg>',
-    ])
-    return '\n'.join(parts) + '\n'
-
-
 def regenerate(path, refresh=False):
     suite = read_json(path)
     entries = suite['candidates']
@@ -810,8 +763,7 @@ def regenerate(path, refresh=False):
         persist(path, suite)
     (path.parent/'report.html').write_text(render(suite, path.parent), encoding='utf-8')
     featured = path.parent/'featured.svg'
-    svg = (featured_overview_svg(suite) if settings['id'] == 'v3' and 'selection' in suite
-           else featured_svg(suite))
+    svg = featured_svg(suite)
     if svg is None:
         featured.unlink(missing_ok=True)
     else:

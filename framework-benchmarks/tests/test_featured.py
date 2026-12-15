@@ -19,7 +19,7 @@ class FeaturedTest(unittest.TestCase):
                                        'available_mib': 160 + round_number}})
             for round_number in (1, 2) for key in suite.LABELS
         ]
-        data = dict(status='completed', protocol=suite.protocol(), candidates=runs)
+        data = dict(status='completed', protocol=suite.protocol(version='v3'), candidates=runs)
         svg = suite.featured_svg(data)
         self.assertEqual(svg, suite.featured_svg(data))
         document = ElementTree.fromstring(svg)
@@ -41,22 +41,18 @@ class FeaturedTest(unittest.TestCase):
                     self.assertLess(int(bar.attrib['y']) + int(bar.attrib['height']), bottom)
         for upper, lower in zip(panels[:2], panels[2:]):
             self.assertLess(int(upper.attrib['y']) + int(upper.attrib['height']), int(lower.attrib['y']))
-        self.assertIn("App readiness (s)", labels)
+        for heading in ('App readiness (s)', 'Sampled peak app RSS (MiB)',
+                        'Sustained p99 latency (ms)', 'Min guest MemAvailable (MiB)'):
+            self.assertEqual(labels.count(heading), 1)
+        self.assertEqual(labels.count('Framework Benchmarks'), 1)
+        self.assertEqual(len(document.findall('.//svg:g[@aria-hidden="true"]', namespace)), 1)
+        self.assertIsNone(document.find('.//svg:svg', namespace))
+        self.assertNotIn('Mean sampled peak app RSS at 100 RPS', labels)
         self.assertTrue(any("100 RPS sustained" in label for label in labels))
         self.assertTrue(any("HotSpot 27, Go and Rust" in label for label in labels))
         native = dict(data, candidates=[run for run in runs if run['id'] in ('go-net-http', 'rust-axum')])
         self.assertIn('Go and Rust', suite.featured_svg(native))
         self.assertNotIn('HotSpot', suite.featured_svg(native))
-        overview = suite.featured_overview_svg(dict(data, protocol=suite.protocol(version='v3')))
-        overview_doc = ElementTree.fromstring(overview)
-        overview_labels = [element.text for element in overview_doc.findall('.//svg:text', namespace)]
-        self.assertIn('HotSpot 27, Go and Rust', ' '.join(overview_labels))
-        self.assertEqual(overview_labels.count('143.5 MiB'), len(suite.LABELS))
-        detail = overview_doc.find('svg:svg', namespace)
-        self.assertEqual(detail.attrib['viewBox'], document.attrib['viewBox'])
-        self.assertEqual(int(detail.attrib['y']) + int(detail.attrib['height']),
-                         int(overview_doc.attrib['viewBox'].split()[-1]))
-        self.assertIsNotNone(overview_doc.find('.//svg:a', namespace))
         custom = dict(suite.benchmark_config.STANDARD, jvm=['-Xmx90m'])
         digest = suite.benchmark_config.sha256(custom)
         custom_svg = suite.featured_svg(dict(data, protocol=suite.protocol(config=custom),

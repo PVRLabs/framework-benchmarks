@@ -4,7 +4,7 @@ Protocol v3 retains the [v2 workload and measurements](protocol-v2.md). It requi
 
 The reference uses PostgreSQL 18.7 (`18.7-1.pgdg13+5`), as did the previous v2 and experimental v3 comparisons. PostgreSQL 19 is a separate server major version. The package selection is independent of the protocol's TLS change, and the application roster and dependency versions are independent of protocol selection.
 
-Use the [suite instructions](suite-v3.md) for preparation and reproducibility. Earlier [v1](protocol-v1.md), [v2](protocol-v2.md), and [experimental v3](evidence/rust-comparison/README.md) results retain their own evidence and source versions.
+The [seven-candidate reference results](evidence/v3-reference/README.md) include both rounds and offline evidence. Use the [suite instructions](suite-v3.md) for preparation and reproducibility. Earlier [v1](protocol-v1.md), [v2](protocol-v2.md), and [experimental v3](evidence/rust-comparison/README.md) results retain their own evidence and source versions.
 
 For offline regeneration of the original experimental v3 comparison, use
 its [recorded historical revision](https://github.com/PVRLabs/framework-benchmarks/tree/468699a7c7b22fe11d6296c39ada017f83ee84aa).
