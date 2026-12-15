@@ -57,8 +57,9 @@ jobs:
               (spring / "market-replay-portfolio-0.1.0-SNAPSHOT.jar", spring / "lib",
                ("spring-boot-", "spring-jdbc-", "tomcat-embed-core-", "HikariCP-", "postgresql-")),
               (quarkus / "quarkus-run.jar", quarkus / "lib/main",
-               ("io.quarkus.quarkus-rest-", "xyz.pvrlabs.coilbase-core-", "org.jdbi.jdbi3-core-",
-                "io.agroal.agroal-pool-", "org.postgresql.postgresql-", "com.aayushatharva.brotli4j.native-linux-x86_64-")),
+               ("io.quarkus.quarkus-rest-", "io.quarkus.quarkus-vertx-http-",
+                "xyz.pvrlabs.coilbase-core-", "org.jdbi.jdbi3-core-",
+                "io.agroal.agroal-pool-", "org.postgresql.postgresql-")),
               (jex / "portfolio-jex-coilbase.jar", jex / "lib",
                ("avaje-jex-", "coilbase-core-", "coilbase-jex-", "jdbi3-core-", "HikariCP-", "postgresql-")),
               (micronaut / "portfolio-micronaut-data-jdbc.jar", micronaut / "lib",
@@ -83,6 +84,13 @@ jobs:
 
           assert list((quarkus / "app").glob("portfolio-quarkus-coilbase-*.jar"))
           assert not list(quarkus.rglob("*native-osx*.jar"))
+          # Quarkus 4 makes Brotli optional. Check the Linux native JAR if the
+          # Brotli4j runtime is present in the distribution.
+          quarkus_libraries = quarkus / "lib/main"
+          if list(quarkus_libraries.glob("com.aayushatharva.brotli4j.brotli4j-*.jar")):
+              assert list(quarkus_libraries.glob("com.aayushatharva.brotli4j.native-linux-x86_64-*.jar")), (
+                  "Brotli4j is packaged without its Linux x86-64 native JAR"
+              )
           print("Verified Spring Boot, Quarkus, Jex, and Micronaut Linux distributions")
           PY
       - name: Prepare PostgreSQL for correctness checks
