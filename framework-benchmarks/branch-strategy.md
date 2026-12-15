@@ -15,10 +15,12 @@ the GitHub Actions workflow and local setup remain practical to maintain.
 ## What belongs on main
 
 Keep the core methodology, workload, correctness contract, workflow, and
-maintained set of comparable applications on `main`. The v1 reference covers
-Jex, Quarkus, Spring Boot, and Micronaut. Keep accepted measurements tied to
-the protocol and revisions that produced them. An official protocol change
-gets a new version.
+maintained set of comparable applications on `main`. The v3 reference covers
+the seven candidates in the [v3 suite](suite-v3.md). Integrate a new reference
+on a dedicated branch from `main` for review. Keep accepted measurements tied
+to the protocol and revisions that produced them. A material protocol change
+gets a new version. A focused candidate selection or dependency update keeps
+the same protocol when the measurement rules are unchanged.
 
 `main` is also the starting point for discovering published comparisons.
 Link relevant experiment reports from `main`, even when their implementation
@@ -30,7 +32,7 @@ Keep the implementation, configuration, and infrastructure for each experiment
 on its branch.
 
 Use a branch for JVM tuning, a different JDK build, GraalVM Native Image,
-Go or Rust implementations, an alternate framework lineup, or changes to
+application variants, a focused candidate selection, or changes to
 the VM and operating environment. Choose the candidate set for the question.
 For example, a JVM tuning experiment can run just one application with two
 JVM configurations. A Helidon comparison can add Helidon and keep one

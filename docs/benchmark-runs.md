@@ -1,9 +1,22 @@
 # Benchmark runs and experiments
 
 This page collects reference results, historical comparisons and community
-experiments. The [v2 reference benchmark](../README.md#featured-benchmark--v2)
-is the current maintained comparison. Runs on different hardware, with different
-workloads or with different configurations are not directly comparable.
+experiments. Hardware, workloads, and configuration determine which results
+can be compared directly.
+
+## Current reference — v3
+
+Seven stacks completed 14 runs at 100 RPS with 259,000 successful sustained
+requests. The Debian 13 guest had one vCPU, 512 MiB RAM, zero swap and colocated
+PostgreSQL 18.7 with TLS disabled. See the
+[reference results and evidence](../framework-benchmarks/evidence/v3-reference/README.md)
+and [protocol](../framework-benchmarks/protocol-v3.md).
+
+## Historical reference — v2
+
+The [v2 reference](../framework-benchmarks/evidence/v2-reference/README.md)
+ran Jex, Quarkus, Spring Boot and Micronaut twice at 100 RPS. Its CPU measurements
+use external guest samples. See the [v2 protocol](../framework-benchmarks/protocol-v2.md).
 
 ## Historical reference: v1
 
@@ -21,7 +34,7 @@ OOM kills.
 - [V1 protocol](../framework-benchmarks/protocol-v1.md) and [suite guide](../framework-benchmarks/suite-v1.md)
 - [Original v1 implementation and configuration at the benchmark-v1 tag](https://github.com/PVRLabs/framework-benchmarks/tree/benchmark-v1)
 
-The current v2 reference uses 100 requests per second and 32 pending slots.
+The subsequent v2 reference uses 100 requests per second and 32 pending slots.
 Those changes matter when comparing it with v1. The [v2 reference report](../framework-benchmarks/evidence/v2-reference/README.md)
 describes the recorded results and CPU instrumentation.
 
@@ -40,9 +53,8 @@ each at 100 RPS with zero errors, timeouts, or unsent requests.
 
 The two-round mean sampled peak app RSS was **6.2 MiB** for Rust, **15.9 MiB**
 for Go, **157.6 MiB** for Jex, and **226.9 MiB** for Spring Boot. Sustained p99
-ranged from 7.08–7.09 ms for Rust to 9.38–9.53 ms for Spring Boot. The
-maintained reference remains v2. [Issue #3](https://github.com/PVRLabs/framework-benchmarks/issues/3)
-tracks formal v3 promotion.
+ranged from 7.08–7.09 ms for Rust to 9.38–9.53 ms for Spring Boot. This four-stack experiment preceded the seven-stack v3 reference.
+[Issue #3](https://github.com/PVRLabs/framework-benchmarks/issues/3) tracks the reference integration.
 
 [Exact experiment revision](https://github.com/PVRLabs/framework-benchmarks/tree/468699a7c7b22fe11d6296c39ada017f83ee84aa) ·
 [Curated evidence](https://github.com/PVRLabs/framework-benchmarks/tree/468699a7c7b22fe11d6296c39ada017f83ee84aa/framework-benchmarks/evidence/rust-comparison)
@@ -65,8 +77,7 @@ observations at one fixed offered rate; they do not establish maximum
 throughput or long-term stability. Helidon ran fifth in both rounds.
 
 The [experiment results and evidence](https://github.com/PVRLabs/framework-benchmarks/blob/experiment-helidon/framework-benchmarks/evidence/helidon-comparison/README.md)
-include the method, all five candidates and limitations. The maintained default
-v2 comparison remains the four reference stacks.
+include the method, all five candidates and limitations.
 
 ### Go comparison
 

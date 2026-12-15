@@ -1,0 +1,372 @@
+{
+  "dataset": "Rust comparison v3",
+  "protocol": {
+    "id": "v3",
+    "jvm": [
+      "-Xms16m",
+      "-Xmx80m",
+      "-XX:+UseG1GC",
+      "-Duser.timezone=UTC"
+    ],
+    "java_executable": "/opt/boot27/bin/java",
+    "guest": "QEMU/KVM, 1 vCPU, 512 MiB allocated, zero swap",
+    "postgres": {
+      "max_connections": "10",
+      "superuser_reserved_connections": "1",
+      "jit": "off",
+      "max_parallel_workers_per_gather": "0",
+      "max_parallel_workers": "0",
+      "shared_buffers": "2048 8kB",
+      "work_mem": "1024 kB",
+      "maintenance_work_mem": "16384 kB",
+      "io_method": "worker",
+      "fsync": "on",
+      "autovacuum": "on",
+      "wal_level": "replica",
+      "ssl": "off"
+    },
+    "pool_max": 4,
+    "quote_poll_seconds": 60,
+    "replay_step_seconds": 3600,
+    "stabilize_seconds": 10,
+    "idle_seconds": 30,
+    "light_seconds": 30,
+    "warmup_seconds": 125,
+    "sustained_seconds": 185,
+    "light_rate": 5,
+    "sustained_rate": 100,
+    "workers": 8,
+    "pending_capacity": 32,
+    "guest_cpu_counters": true,
+    "users": 1000,
+    "seed": 42,
+    "sample_window_markers": true,
+    "operations": {
+      "portfolio": 40,
+      "edit": 25,
+      "valuation": 25,
+      "latest": 8,
+      "history": 2
+    },
+    "rounds": 2,
+    "jdk_build": "27+35-2325",
+    "timeout_seconds": 5,
+    "fixture_sha256": "c0aa93e19e0dead195427852c7743a5b31949e2bacc0ea1da41f9298fb94aae1",
+    "postgres_version": "18.7"
+  },
+  "environment": {
+    "guest_os": "Debian GNU/Linux 13",
+    "cpu": "AMD Ryzen 7 4700U"
+  },
+  "source_created_utc": "2026-12-11T02:20:21.892119+00:00",
+  "source_suite_manifest_sha256": "697563b7b785eb405130ab92de4586da0088b1e0c37c68cd62882e7d988b873f",
+  "source_report_sha256": "934b1ce095419c726265208eeaf7fcaa451c637f86d1aca9eb7766b1f17af460",
+  "source_chart_sha256": "95c9c4720cb9b23e8c8f63fa81da0980f6930eb16f210614ff0210ee4cf1d3ea",
+  "source_config_sha256": "1286b4fc34f4503a4fc2760466b8f408afed383580906f835df6e7ed63f0d59f",
+  "shared_inputs_sha256": {
+    "quotes-2026-09-30.csv": "c0aa93e19e0dead195427852c7743a5b31949e2bacc0ea1da41f9298fb94aae1",
+    "server.py": "585ed11a204ade90f5e19c3ff29caa8b1b7f20f5647850aae4fa9361b7b07a79",
+    "run.py": "92d145a17cb6bec5a5da8a819f1a49abcc168a57a2346c029d92da528670e992"
+  },
+  "artifacts": {
+    "jex-coilbase": {
+      "entrypoint": "portfolio-jex-coilbase.jar",
+      "entrypoint_sha256": "0159b8fbd5c1c8a853108216bbdb6ada4fd1f92faf579ae44eb5a10f7c83c23a"
+    },
+    "spring-boot": {
+      "entrypoint": "application.jar",
+      "entrypoint_sha256": "95bd9ece7bfb208759a10e490fd79afc38a696795538281b7d288f3a18ab5303"
+    },
+    "go-net-http": {
+      "entrypoint": "fb-go-http",
+      "entrypoint_sha256": "d60847f305c4b8cb5db5ebedb49e47e62d3618cffb0f93e1046c474f2c93116f"
+    },
+    "rust-axum": {
+      "entrypoint": "fb-rust-axum",
+      "entrypoint_sha256": "124d8b4dc7d6878e36d60d7331798c38002529630724e1dcbb77354f899f26ea"
+    }
+  },
+  "guest_cpu_method": "Guest /proc/stat phase-boundary counters. Non-idle includes I/O wait.",
+  "measurements": [
+    {
+      "round": 1,
+      "stack": "jex-coilbase",
+      "acceptance": "completed",
+      "readiness_seconds": 4.383252531988546,
+      "peak_app_rss_mib": 164.05078125,
+      "min_guest_available_mib": 167.5390625,
+      "p95_ms": 6.049465388059616,
+      "p99_ms": 7.8275930136442184,
+      "guest_cpu_idle_pct": 66.83562241116198,
+      "guest_cpu_non_idle_pct": 33.16437758883802,
+      "guest_cpu_iowait_pct": 2.6106387617178983,
+      "memory_samples": 180,
+      "workload": {
+        "offered": 18500,
+        "completed": 18500,
+        "successful": 18500,
+        "errors": 0,
+        "timeouts": 0,
+        "unsent": 0,
+        "achieved_rps": 100.0
+      },
+      "source_evidence_sha256": {
+        "guest/summary.json": "c1009d214fe06f99f31305d03da724008d661c4fcf4b1edf904ca18a96548fff",
+        "guest/samples.jsonl": "e730770680185988ef2b45587bcc753d4706cc77823aa3bce34a9dd0f4fcddea",
+        "guest/ready.json": "c64cc4bcf4ba8cbc10e68932cb03bc790252d326f2bd08afb6247a2c615a0e7b",
+        "guest/measurement-start.json": "5905f5ef78767a42be60827be33953f4aba78cb84719e2c4e728745d413cd1cd",
+        "guest/measurement-end.json": "4acd01d9edfa0445cf4ae398fb042e924e514a885e65a5c863e1d5071dcebe17",
+        "load.json": "86ef0dea3425e1fd94a0be96e93ba1f7db7e8f293129bed6272e164c230630af",
+        "run.json": "3886fd8a654502b156aaf96d4064a28c56fb09925d4efb5eac5379a312ec8b0a",
+        "inputs.json": "c9a00eddaae8d7ed3b1a158361c8d7a677d4f842cced490266edded8cb19b6b3",
+        "environment/artifacts.txt": "6f237efbc9051b13a6ec69059ef473d0bb9dd66c951fe178bbcbc5c2a501cf7d",
+        "guest/postgres-settings.txt": "97224e712b9f6e37efec75ba8335b8fb9fb216e5565f925a57d47506f231eb45"
+      }
+    },
+    {
+      "round": 1,
+      "stack": "spring-boot",
+      "acceptance": "completed",
+      "readiness_seconds": 10.195590066025034,
+      "peak_app_rss_mib": 226.59375,
+      "min_guest_available_mib": 105.0078125,
+      "p95_ms": 6.2502180226147175,
+      "p99_ms": 9.383399039506912,
+      "guest_cpu_idle_pct": 64.37844855566375,
+      "guest_cpu_non_idle_pct": 35.62155144433625,
+      "guest_cpu_iowait_pct": 2.558693065022179,
+      "memory_samples": 180,
+      "workload": {
+        "offered": 18500,
+        "completed": 18500,
+        "successful": 18500,
+        "errors": 0,
+        "timeouts": 0,
+        "unsent": 0,
+        "achieved_rps": 100.0
+      },
+      "source_evidence_sha256": {
+        "guest/summary.json": "7f460f8d78cea47a4657de20fdc9cf3dc9bd7d530f82d7bc972ba6605bfdf011",
+        "guest/samples.jsonl": "0ca0372a7260cc528961b7f70ae8d00d23a9c0ed02501b6231c70482600cbe33",
+        "guest/ready.json": "c64cc4bcf4ba8cbc10e68932cb03bc790252d326f2bd08afb6247a2c615a0e7b",
+        "guest/measurement-start.json": "fa90191072211fd66c340e1e8313bfc521c17217fc7625b60d166d247978b3b4",
+        "guest/measurement-end.json": "1a910b6b2db65bd26ce3ce12b09538b3d7914b6aac0b8291f2f82edcdaccbca3",
+        "load.json": "4f631c9995b0d00cd7e5dfce9d424bd529ab5b70ef0d8a41df0584306ccb286f",
+        "run.json": "3886fd8a654502b156aaf96d4064a28c56fb09925d4efb5eac5379a312ec8b0a",
+        "inputs.json": "c9a00eddaae8d7ed3b1a158361c8d7a677d4f842cced490266edded8cb19b6b3",
+        "environment/artifacts.txt": "7e7605bc5d084754ce0eb4b6684d53596a09fa3d955ad76af097dff36bba9e77",
+        "guest/postgres-settings.txt": "97224e712b9f6e37efec75ba8335b8fb9fb216e5565f925a57d47506f231eb45"
+      }
+    },
+    {
+      "round": 1,
+      "stack": "go-net-http",
+      "acceptance": "completed",
+      "readiness_seconds": 0.4755418470595032,
+      "peak_app_rss_mib": 16.00390625,
+      "min_guest_available_mib": 313.359375,
+      "p95_ms": 5.796733777970076,
+      "p99_ms": 7.524556014686823,
+      "guest_cpu_idle_pct": 69.65008595352964,
+      "guest_cpu_non_idle_pct": 30.34991404647036,
+      "guest_cpu_iowait_pct": 2.6895136693839072,
+      "memory_samples": 180,
+      "workload": {
+        "offered": 18500,
+        "completed": 18500,
+        "successful": 18500,
+        "errors": 0,
+        "timeouts": 0,
+        "unsent": 0,
+        "achieved_rps": 100.0
+      },
+      "source_evidence_sha256": {
+        "guest/summary.json": "6b8858b70b64817549f44afc4907f710fc18aeb313209b4752b61f77d6e627b1",
+        "guest/samples.jsonl": "1869fae641ffea6fbd8ae340191829e2b5983874f3e1f5ae1a411f648e306a83",
+        "guest/ready.json": "c64cc4bcf4ba8cbc10e68932cb03bc790252d326f2bd08afb6247a2c615a0e7b",
+        "guest/measurement-start.json": "e41e7cb6c1d85f52d4c510e0e9dcbdb75632fbc4f97c8cae97ffccf8001f7fea",
+        "guest/measurement-end.json": "3108bcb4f0bf70ce5b15bf3476568a5965899d0ba03b65698c59b091250e5282",
+        "load.json": "e772b25137b33688571f8afe44eecacdd3cf876c121c7d9840e0c9165480715a",
+        "run.json": "3886fd8a654502b156aaf96d4064a28c56fb09925d4efb5eac5379a312ec8b0a",
+        "inputs.json": "c9a00eddaae8d7ed3b1a158361c8d7a677d4f842cced490266edded8cb19b6b3",
+        "environment/artifacts.txt": "c6bec0df56bf022a5dbcf65a3f0a10a4d4dde49daa5ffcab04569b972b0f572c",
+        "guest/postgres-settings.txt": "97224e712b9f6e37efec75ba8335b8fb9fb216e5565f925a57d47506f231eb45"
+      }
+    },
+    {
+      "round": 1,
+      "stack": "rust-axum",
+      "acceptance": "completed",
+      "readiness_seconds": 0.3804550380446017,
+      "peak_app_rss_mib": 6.22265625,
+      "min_guest_available_mib": 313.5390625,
+      "p95_ms": 5.80099830403924,
+      "p99_ms": 7.079912815243006,
+      "guest_cpu_idle_pct": 68.31720430107526,
+      "guest_cpu_non_idle_pct": 31.682795698924735,
+      "guest_cpu_iowait_pct": 2.629032258064516,
+      "memory_samples": 181,
+      "workload": {
+        "offered": 18500,
+        "completed": 18500,
+        "successful": 18500,
+        "errors": 0,
+        "timeouts": 0,
+        "unsent": 0,
+        "achieved_rps": 100.0
+      },
+      "source_evidence_sha256": {
+        "guest/summary.json": "45fa5bdc9442f7269aa699d2e115034088cc3515c8a9cf8fb942ee64e1a42fc7",
+        "guest/samples.jsonl": "a00e9109b014c595d1d161600cfa8125dc6fb223ff3f0b9a7a28044c4f38868e",
+        "guest/ready.json": "c64cc4bcf4ba8cbc10e68932cb03bc790252d326f2bd08afb6247a2c615a0e7b",
+        "guest/measurement-start.json": "eac5ebe1d2f042bc80c599bc8e526e1077951a4a319bad1c95738c1770009da0",
+        "guest/measurement-end.json": "99103843239f108c13e92a2b6040b6773a36638615868efd3c0d2a99d6bb11d9",
+        "load.json": "f09cb637d30c353406059a86863f45f7c3c8a44419d5ff8279320e64294951ad",
+        "run.json": "3886fd8a654502b156aaf96d4064a28c56fb09925d4efb5eac5379a312ec8b0a",
+        "inputs.json": "c9a00eddaae8d7ed3b1a158361c8d7a677d4f842cced490266edded8cb19b6b3",
+        "environment/artifacts.txt": "1850769c4b35392ecf36e583b331f0dd9dbda46ba4842e9625ca63c36a4beb29",
+        "guest/postgres-settings.txt": "97224e712b9f6e37efec75ba8335b8fb9fb216e5565f925a57d47506f231eb45"
+      }
+    },
+    {
+      "round": 2,
+      "stack": "jex-coilbase",
+      "acceptance": "completed",
+      "readiness_seconds": 4.347582913003862,
+      "peak_app_rss_mib": 151.1796875,
+      "min_guest_available_mib": 181.43359375,
+      "p95_ms": 6.039205938577652,
+      "p99_ms": 7.906318176537752,
+      "guest_cpu_idle_pct": 64.66046118045271,
+      "guest_cpu_non_idle_pct": 35.339538819547286,
+      "guest_cpu_iowait_pct": 2.5333192299555742,
+      "memory_samples": 180,
+      "workload": {
+        "offered": 18500,
+        "completed": 18500,
+        "successful": 18500,
+        "errors": 0,
+        "timeouts": 0,
+        "unsent": 0,
+        "achieved_rps": 100.0
+      },
+      "source_evidence_sha256": {
+        "guest/summary.json": "afa0237da702278407a4e037e56db5843332a6795c7349391c7909bf000ee9b0",
+        "guest/samples.jsonl": "f1a15ddfcb23b9f8f7f6e74e30672bbaeb5b0eff868267f084e9d6717a3712ae",
+        "guest/ready.json": "c64cc4bcf4ba8cbc10e68932cb03bc790252d326f2bd08afb6247a2c615a0e7b",
+        "guest/measurement-start.json": "09e67aeeefc2a2ce3efc3d8c8bb9c6ccd7d4c547656eeee809cb307d3c55be2e",
+        "guest/measurement-end.json": "a9767d5081a32e8d3d54d000217a71185fcec353a0e998966572917552d7289f",
+        "load.json": "5180dc8f36d67a2b2f7687663c44b07f228b90bc7b0f9bc60ba132486217903d",
+        "run.json": "3886fd8a654502b156aaf96d4064a28c56fb09925d4efb5eac5379a312ec8b0a",
+        "inputs.json": "c9a00eddaae8d7ed3b1a158361c8d7a677d4f842cced490266edded8cb19b6b3",
+        "environment/artifacts.txt": "6f237efbc9051b13a6ec69059ef473d0bb9dd66c951fe178bbcbc5c2a501cf7d",
+        "guest/postgres-settings.txt": "97224e712b9f6e37efec75ba8335b8fb9fb216e5565f925a57d47506f231eb45"
+      }
+    },
+    {
+      "round": 2,
+      "stack": "spring-boot",
+      "acceptance": "completed",
+      "readiness_seconds": 10.307323750923388,
+      "peak_app_rss_mib": 227.2578125,
+      "min_guest_available_mib": 103.5546875,
+      "p95_ms": 6.233012303709984,
+      "p99_ms": 9.5321130938828,
+      "guest_cpu_idle_pct": 64.38341293964395,
+      "guest_cpu_non_idle_pct": 35.61658706035605,
+      "guest_cpu_iowait_pct": 2.594442032132002,
+      "memory_samples": 180,
+      "workload": {
+        "offered": 18500,
+        "completed": 18500,
+        "successful": 18500,
+        "errors": 0,
+        "timeouts": 0,
+        "unsent": 0,
+        "achieved_rps": 100.0
+      },
+      "source_evidence_sha256": {
+        "guest/summary.json": "b40020254394b522f7b91142e124a562d8d1072cc857cf9a47f8cffaef231dcc",
+        "guest/samples.jsonl": "655939966332eb74fcf1ddcc6e45c82186633927d7228ad16fe7c3a64c84ad0b",
+        "guest/ready.json": "c64cc4bcf4ba8cbc10e68932cb03bc790252d326f2bd08afb6247a2c615a0e7b",
+        "guest/measurement-start.json": "da4827d3cd73b855699d4a36fa178676ff28367f320d9a1d7d05eb45803315a3",
+        "guest/measurement-end.json": "eb4b27f86e2e80fa4f4d012915c622c1bb895fe11e3661628e80ab94a3fd5382",
+        "load.json": "3e9bdf6f3140c2a2959fd23dedeef60f0b968b5d55bd301493598af6016d2461",
+        "run.json": "3886fd8a654502b156aaf96d4064a28c56fb09925d4efb5eac5379a312ec8b0a",
+        "inputs.json": "c9a00eddaae8d7ed3b1a158361c8d7a677d4f842cced490266edded8cb19b6b3",
+        "environment/artifacts.txt": "7e7605bc5d084754ce0eb4b6684d53596a09fa3d955ad76af097dff36bba9e77",
+        "guest/postgres-settings.txt": "97224e712b9f6e37efec75ba8335b8fb9fb216e5565f925a57d47506f231eb45"
+      }
+    },
+    {
+      "round": 2,
+      "stack": "go-net-http",
+      "acceptance": "completed",
+      "readiness_seconds": 0.4677699269959703,
+      "peak_app_rss_mib": 15.7421875,
+      "min_guest_available_mib": 309.08984375,
+      "p95_ms": 5.937617737799883,
+      "p99_ms": 7.35832005739212,
+      "guest_cpu_idle_pct": 66.79420164897343,
+      "guest_cpu_non_idle_pct": 33.20579835102657,
+      "guest_cpu_iowait_pct": 2.7644554615508974,
+      "memory_samples": 180,
+      "workload": {
+        "offered": 18500,
+        "completed": 18500,
+        "successful": 18500,
+        "errors": 0,
+        "timeouts": 0,
+        "unsent": 0,
+        "achieved_rps": 100.0
+      },
+      "source_evidence_sha256": {
+        "guest/summary.json": "ad076a01b323bc65075d2f8b6858af4fe9aa0f46d005e7bee7055841dfc0d9e2",
+        "guest/samples.jsonl": "5b6a67a6a716ed339be8ed93c0be7ed74aef47dab888b36988116eb333eefe6c",
+        "guest/ready.json": "c64cc4bcf4ba8cbc10e68932cb03bc790252d326f2bd08afb6247a2c615a0e7b",
+        "guest/measurement-start.json": "025b0fbeae7f87dd68d284d79533f2b96c2a377bb68af243724ead0cadeebc88",
+        "guest/measurement-end.json": "9cf18e0921a729d5c488c62ec29dc072cda1b13175d74a2a2321b3d33845b0b8",
+        "load.json": "983e484eb19c624561327994f06bc035fda22e1a7e307a9b9884ab4c3cdf54e5",
+        "run.json": "3886fd8a654502b156aaf96d4064a28c56fb09925d4efb5eac5379a312ec8b0a",
+        "inputs.json": "c9a00eddaae8d7ed3b1a158361c8d7a677d4f842cced490266edded8cb19b6b3",
+        "environment/artifacts.txt": "c6bec0df56bf022a5dbcf65a3f0a10a4d4dde49daa5ffcab04569b972b0f572c",
+        "guest/postgres-settings.txt": "97224e712b9f6e37efec75ba8335b8fb9fb216e5565f925a57d47506f231eb45"
+      }
+    },
+    {
+      "round": 2,
+      "stack": "rust-axum",
+      "acceptance": "completed",
+      "readiness_seconds": 0.3742124440614134,
+      "peak_app_rss_mib": 6.1953125,
+      "min_guest_available_mib": 312.4140625,
+      "p95_ms": 5.892353132367134,
+      "p99_ms": 7.093814667314291,
+      "guest_cpu_idle_pct": 69.0575114804286,
+      "guest_cpu_non_idle_pct": 30.9424885195714,
+      "guest_cpu_iowait_pct": 2.7170347692980537,
+      "memory_samples": 181,
+      "workload": {
+        "offered": 18500,
+        "completed": 18500,
+        "successful": 18500,
+        "errors": 0,
+        "timeouts": 0,
+        "unsent": 0,
+        "achieved_rps": 100.0
+      },
+      "source_evidence_sha256": {
+        "guest/summary.json": "cef9712e736dcd85de21d0d865b8c61a19b8f230e7d7a68f20a7072d2f41a3dd",
+        "guest/samples.jsonl": "b6a81a67fffaafc397c35ef51ba285eee085ccddfc9c588216fc427475b0f708",
+        "guest/ready.json": "c64cc4bcf4ba8cbc10e68932cb03bc790252d326f2bd08afb6247a2c615a0e7b",
+        "guest/measurement-start.json": "df84ccff2dcf974223198f962c4d8cfd1ceecf67ca775a5ce56fd13ab66db70e",
+        "guest/measurement-end.json": "536618f3ff72b4c7714b53727f04e0289bcb2de3abad5c1917e75660066323aa",
+        "load.json": "287802d2fb153263268dd3f050fbb05ff87055dd06a16874c60888ad45394971",
+        "run.json": "3886fd8a654502b156aaf96d4064a28c56fb09925d4efb5eac5379a312ec8b0a",
+        "inputs.json": "c9a00eddaae8d7ed3b1a158361c8d7a677d4f842cced490266edded8cb19b6b3",
+        "environment/artifacts.txt": "1850769c4b35392ecf36e583b331f0dd9dbda46ba4842e9625ca63c36a4beb29",
+        "guest/postgres-settings.txt": "97224e712b9f6e37efec75ba8335b8fb9fb216e5565f925a57d47506f231eb45"
+      }
+    }
+  ]
+}

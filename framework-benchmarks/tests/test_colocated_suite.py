@@ -21,6 +21,59 @@ def write(path, data):
 
 
 class SuiteTest(unittest.TestCase):
+    def test_reference_selection_retains_canonical_order(self):
+        self.assertEqual(tuple(suite.suite_stacks(selection=['rust-axum', 'helidon-data-jdbc', 'spring-boot'])),
+                         ('spring-boot', 'helidon-data-jdbc', 'rust-axum'))
+        with self.assertRaisesRegex(ValueError, 'Invalid candidate selection'):
+            suite.suite_stacks(selection=['go-net-http', 'go-net-http'])
+        with self.assertRaisesRegex(ValueError, 'Invalid candidate selection'):
+            suite.suite_stacks(selection=['vertx'])
+
+    def test_offline_v3_revalidates_transport_evidence(self):
+        key = 'helidon-data-jdbc'
+        settings = suite.protocol(True, version='v3')
+        candidate = dict(id=key, evidence=f'round-01/{key}', round=1, execution='finished')
+        valid = dict(package='18.7-1.pgdg13+5', ssl='off', address='127.0.0.1',
+                     password_required=True, application_sessions=4)
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            manifest = root/'suite.json'
+            write(manifest, dict(id='v3-preparation', protocol=settings, created_utc='2026-12-14',
+                                configuration_sha256=suite.benchmark_config.sha256(suite.benchmark_config.STANDARD),
+                                host='host', vm='vm', selection=[key], execution_rounds=1,
+                                candidates=[candidate]))
+            evidence = root/candidate['evidence']/'guest/postgres-v3.json'
+            report = suite.regenerate(manifest)
+            self.assertIn('postgres-v3.json', str(report['candidates'][0]['failures']))
+            for invalid in ([], dict(valid, package='18.6'), dict(valid, ssl='on'),
+                            dict(valid, address='::1'), dict(valid, password_required=1),
+                            dict(valid, application_sessions=True), dict(valid, application_sessions=5),
+                            {k: v for k, v in valid.items() if k != 'application_sessions'}):
+                with self.subTest(transport=invalid):
+                    write(evidence, invalid)
+                    report = suite.regenerate(manifest)
+                    self.assertEqual(report['status'], 'failed')
+                    self.assertIn('Invalid PostgreSQL v3 transport evidence',
+                                  str(report['candidates'][0]['failures']))
+            write(evidence, valid)
+            failures = str(suite.regenerate(manifest)['candidates'][0]['failures'])
+            self.assertNotIn('transport evidence', failures)
+            self.assertIn('host.txt', failures)
+
+    def test_explicit_v2_preparation_uses_historical_roster_and_rounds(self):
+        roster = ('jex-coilbase', 'quarkus-coilbase', 'spring-boot', 'micronaut-data-jdbc')
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp)/'v2'
+            args = ['colocated-suite.py', 'run', '--protocol', 'v2', '--preparation', '--output', str(output)]
+            for key in reversed(roster):
+                args.extend(('--bundle', f'{key}=/{key}'))
+            with patch.object(sys, 'argv', args), patch.object(suite.platform, 'system', return_value='Linux'), \
+                 patch.object(suite, 'verify_guest_storage'), patch.object(suite.runner, 'main', return_value=True):
+                self.assertTrue(suite.main())
+            manifest = suite.read_json(output/'suite.json')
+            self.assertEqual([(c['round'], c['id']) for c in manifest['candidates']],
+                             [(number, key) for number in (1, 2) for key in roster])
+
     def test_v2_matches_validated_workload(self):
         settings = suite.protocol()
         self.assertEqual((settings['sustained_rate'], settings['workers'], settings['pending_capacity']), (100, 8, 32))

@@ -1,7 +1,7 @@
 # Quarkus REST + CoilBase Portfolio
 
-Market Replay Portfolio using Quarkus REST/Jackson 3.40.1, CoilBase Core
-0.1.0-preview5 (Jdbi), PostgreSQL JDBC and Quarkus-managed Agroal (maximum four
+Market Replay Portfolio using Quarkus REST/Jackson 4.0.2, CoilBase Core
+0.2.0 (Jdbi), PostgreSQL JDBC and Quarkus-managed Agroal (maximum four
 connections, READ COMMITTED). Build with JDK 21 or newer:
 
 ```sh

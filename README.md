@@ -6,17 +6,33 @@ memory consumption, throughput, and latency with equivalent applications, shared
 workloads, and documented environments. Correctness checks establish comparable
 behavior before measurement.
 
+## Candidate selection
+
+Established frameworks such as Spring Boot provide mainstream reference points
+alongside frameworks and runtimes chosen for their potential resource efficiency.
+The maintained benchmark uses SQL-first persistence and targets a budget VPS
+with 1 vCPU, 512 MiB RAM, no swap, and colocated PostgreSQL.
+
+[StatLite](https://github.com/PVRLabs/statlite) is a lightweight, self-hosted
+application monitoring tool for small servers. Running it alongside the
+application and PostgreSQL on the same VPS is a stretch goal. Controlled
+performance runs exclude monitoring to limit measurement variability. See the
+[candidate selection guide](framework-benchmarks/candidate-selection.md) for
+the SQL-first rationale and optional operational experiments.
+
 ## Reference candidates
 
 - [Jex + Jdbi](framework-benchmarks/jex-coilbase/README.md)
 - [Quarkus + Jdbi](framework-benchmarks/quarkus-coilbase/README.md)
 - [Spring Boot + JDBC](market-replay-portfolio/app/)
 - [Micronaut Data JDBC](framework-benchmarks/micronaut-data-jdbc/README.md)
+- [Helidon Data JDBC](framework-benchmarks/helidon-data-jdbc/README.md)
+- [Go + net/http + pgxpool](framework-benchmarks/go-net-http/README.md)
+- [Rust + Axum + SQLx](framework-benchmarks/rust-axum/README.md)
 
-The implementations use Jex + CoilBase + Jdbi + HikariCP, Quarkus REST +
-CoilBase + Jdbi + Agroal, Spring Boot + Spring JDBC + HikariCP, and Micronaut
-HTTP + Micronaut Data JDBC + HikariCP. CoilBase provides application structure
-and persistence integration for Jex and Quarkus. The benchmark maintainer
+CoilBase provides application structure and persistence integration for the
+Jex and Quarkus stacks. Each candidate guide identifies its HTTP, persistence
+and connection-pool components. The benchmark maintainer
 is also the CoilBase author. The measurements describe complete application
 stacks and do not isolate framework overhead.
 
@@ -25,44 +41,31 @@ investment portfolio service with portfolio reads and updates, valuations,
 and periodic market price ingestion. These operations exercise HTTP, database
 access, transactions, and background processing.
 
-All four use the same PostgreSQL schema, correctness contract, and public
-synthetic replay. See the [v2 suite guide](framework-benchmarks/suite-v2.md).
+The candidates share the PostgreSQL schema, correctness contract, and public
+synthetic replay. See the [v3 suite guide](framework-benchmarks/suite-v3.md)
+and the [v2 suite guide](framework-benchmarks/suite-v2.md) for historical reproduction.
 
-## Featured benchmark — v2
+## Featured benchmark — v3
 
-**Branch experiment:** [Rust, Go and Java at 100 RPS](docs/benchmark-runs.md#rust-go-and-java-comparison)
-compares four stacks under protocol v3 with PostgreSQL TLS disabled. The
-maintained reference below uses v2.
+All seven stacks passed two rounds on a Debian 13 QEMU/KVM guest with one vCPU,
+512 MiB allocated RAM and zero swap. Each shared the guest with PostgreSQL 18.7
+using password-authenticated TCP loopback with TLS disabled. Java used HotSpot
+27, G1 and a 16–80 MiB heap. All 14 runs sustained 100 RPS and completed all
+259,000 scheduled requests with zero workload errors, timeouts, unsent requests
+or OOM kills.
 
-The reference comparison ran two rounds on a Debian 13 QEMU/KVM guest on an
-AMD Ryzen 7 4700U Linux host. The guest had one vCPU, 512 MiB RAM and no swap.
-Each application shared the guest with PostgreSQL 18.7 and used HotSpot 27
-(build `27+35-2325`), G1 and `-Xmx80m`. All eight runs sustained 100 RPS
-with zero workload errors, timeouts, unsent requests or OOM kills.
+![Protocol v3 results for seven stacks across both rounds. Panels show readiness, peak application RSS, sustained p99 and minimum guest MemAvailable.](framework-benchmarks/evidence/v3-reference/featured.svg)
 
-![Debian 13 v2 results for all four stacks, with separate bars for each round.](docs/featured-v2.svg)
+Go and Rust averaged under half a second to readiness and under 17 MiB of
+sampled peak app RSS. The five Java stacks averaged 4.32–10.47 seconds
+and 150.58–230.49 MiB. Across all stacks, two-round mean sustained p99
+ranged from 7.15 to 9.65 ms. Readiness includes database initialization and
+first quote, and latency includes client scheduling and SSH transport.
 
-| Stack | Round | App readiness (s) | Peak app RSS (MiB) | Sustained p99 (ms) | Min guest MemAvailable (MiB) |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Jex + Jdbi | 1 | 5.10 | 149.91 | 8.35 | 197.59 |
-| Quarkus + Jdbi | 1 | 6.04 | 208.14 | 9.12 | 138.15 |
-| Spring Boot + JDBC | 1 | 10.96 | 231.27 | 10.40 | 109.58 |
-| Micronaut Data JDBC | 1 | 7.54 | 217.11 | 8.97 | 125.28 |
-| Jex + Jdbi | 2 | 5.06 | 156.97 | 10.48 | 189.57 |
-| Quarkus + Jdbi | 2 | 5.89 | 209.69 | 8.99 | 133.31 |
-| Spring Boot + JDBC | 2 | 11.07 | 232.27 | 10.09 | 112.77 |
-| Micronaut Data JDBC | 2 | 7.99 | 219.26 | 8.75 | 123.66 |
-
-Readiness measures application launch to a successful database-backed check.
-The memory figures are sampled sustained-phase extrema. Sustained p99 includes
-client scheduling and SSH transport.
-
-| Stack | HTTP framework | Persistence | Connection pool | PostgreSQL JDBC | Artifact manifests |
-| --- | --- | --- | --- | --- | --- |
-| Jex + Jdbi | Avaje Jex 3.6, Avaje HTTP 3.12.1 | CoilBase Core and Jex adapter 0.1.0-preview5, Jdbi 3.55.0 | HikariCP 7.0.2 | 42.7.8 | [R1](framework-benchmarks/evidence/v2-reference/round-01/jex-coilbase/environment/artifacts.txt), [R2](framework-benchmarks/evidence/v2-reference/round-02/jex-coilbase/environment/artifacts.txt) |
-| Quarkus + Jdbi | Quarkus REST 3.40.1 | CoilBase Core 0.1.0-preview5, Jdbi 3.55.0 | Agroal 3.2.1 | 42.7.13 | [R1](framework-benchmarks/evidence/v2-reference/round-01/quarkus-coilbase/environment/artifacts.txt), [R2](framework-benchmarks/evidence/v2-reference/round-02/quarkus-coilbase/environment/artifacts.txt) |
-| Spring Boot + JDBC | Spring Boot 4.1.1, Tomcat 11.0.24 | Spring JDBC 7.0.9 | HikariCP 7.0.2 | 42.7.13 | [R1](framework-benchmarks/evidence/v2-reference/round-01/spring-boot/environment/artifacts.txt), [R2](framework-benchmarks/evidence/v2-reference/round-02/spring-boot/environment/artifacts.txt) |
-| Micronaut Data JDBC | Micronaut HTTP Server Netty 5.2.11 | Micronaut Data JDBC 5.2.0 | Micronaut JDBC Hikari 7.2.0, HikariCP 7.1.0 | 42.7.13 | [R1](framework-benchmarks/evidence/v2-reference/round-01/micronaut-data-jdbc/environment/artifacts.txt), [R2](framework-benchmarks/evidence/v2-reference/round-02/micronaut-data-jdbc/environment/artifacts.txt) |
+See the [v3 reference measurements](framework-benchmarks/evidence/v3-reference/README.md)
+for both rounds, the two-round means, and offline reproduction. The
+[v2 reference](framework-benchmarks/evidence/v2-reference/README.md) remains
+available with its original stack versions and measurement method.
 
 ### Try your own JVM settings
 
@@ -73,25 +76,7 @@ protocol. Share your configuration and results in a GitHub issue or pull request
 [Run locally](framework-benchmarks/custom-runs.md#run-locally) ·
 [Run with GitHub Actions](framework-benchmarks/custom-runs.md#run-with-github-actions)
 
-### Why CoilBase instead of Hibernate in Quarkus?
-
-Spring Boot + Spring JDBC is the reference implementation. This benchmark
-compares lightweight, SQL-first applications with equivalent functionality.
-Quarkus REST handles HTTP, Quarkus supplies JDBC connectivity, and Agroal
-manages the connection pool. The Quarkus target uses only `coilbase-core`
-from CoilBase, with Jdbi for SQL access and explicit transaction management.
-Neither `coilbase-jex` nor Avaje Jex is part of this target.
-
-In the earlier [Hibernate isolation experiment](https://pvrlabs.xyz/java-performance/experiments/jpa-memory-experiment-revisited.html),
-the same demo app used either Jdbi or direct Hibernate without Spring Data JPA.
-Under the mixed workload, the Jdbi implementation used about 55–58 MiB less
-process RSS (95.2–96.4 MiB versus 151.8–153.6 MiB). That is an application-level
-difference, not an isolated measurement of Hibernate's library overhead. It
-motivates keeping Hibernate ORM outside the current SQL-first comparison.
-
-Readers interested in Hibernate or another persistence approach are welcome to
-reproduce the benchmark and submit a proposal or PR with supporting measurements.
-Additions should answer a specific comparison question.
+### Historical benchmarks and reporting
 
 See the [v2 reference report](framework-benchmarks/evidence/v2-reference/README.md),
 [measurements and provenance](framework-benchmarks/evidence/v2-reference/measurements.json),
@@ -130,23 +115,28 @@ and infrastructure captures unrelated to report regeneration were omitted.
 
 ## Building and verifying
 
-Run commands from the checkout root. Build with JDK 25 and Maven 3.9:
+From the repository root on x86-64 Linux, use HotSpot 27+35-2325,
+Maven 3.9.9, Go 1.27.5 and Rust 1.100.1 to build the measured distributions.
 
-```sh
-mvn -B -f market-replay-portfolio/app/pom.xml package
-mvn -B -f framework-benchmarks/quarkus-coilbase/pom.xml package
-mvn -B -f framework-benchmarks/jex-coilbase/pom.xml package
-mvn -B -f framework-benchmarks/micronaut-data-jdbc/pom.xml package
+```bash
+mkdir -p work
+work=$(mktemp -d "$PWD/work/v3-build.XXXXXX")
+export GOTOOLCHAIN=go1.27.5 RUSTUP_TOOLCHAIN=1.100.1
+bash framework-benchmarks/scripts/build-v3-bundles.sh "$work/bundles" \
+  jex-coilbase spring-boot quarkus-coilbase micronaut-data-jdbc \
+  helidon-data-jdbc go-net-http rust-axum
 python3 -m unittest discover -s framework-benchmarks/tests
 ```
 
 ### Correctness CI
 
-[GitHub Actions](.github/workflows/ci.yml) runs on pushes and pull requests.
-It builds all four applications on Ubuntu with Temurin 25.0.4.1 and
-Maven 3.9.9, runs the available Java tests, checks the Linux distributions,
-runs the shared PostgreSQL verifier for all four candidates, checks the upstream
-JVM defaults, and runs the fixture, workload and harness tests.
+The [push and pull request workflow](.github/workflows/ci.yml) runs the
+fixture, workload and harness tests and checks the Jex, Spring Boot,
+Quarkus and Micronaut builds and PostgreSQL behavior. The manual
+[Protocol v3 Benchmark workflow](.github/workflows/benchmark.yml) defaults
+to all seven candidates and runs the shared PostgreSQL verifier and a
+shortened preparation suite. Enable its measurement input to run both
+measured rounds after preparation passes.
 
 ### VM setup
 
@@ -165,50 +155,43 @@ curl -fL -o fb-jdk.tar.gz https://download.java.net/java/GA/jdk27/55ce5470a62940
 printf '%s  %s\n' 95fc37eb3a18a27a26d5904c2d89d52bace8dafa9a078ca27f4747fbc4bf070b fb-jdk.tar.gz | sha256sum -c -
 tools/vm.sh put fb-debian-v1 fb-jdk.tar.gz /var/tmp/fb-jdk.tar.gz
 tools/vm.sh put fb-debian-v1 framework-benchmarks/scripts /tmp/fb-setup
-tools/vm.sh exec fb-debian-v1 sudo bash /tmp/fb-setup/setup-vm.sh
+tools/vm.sh exec fb-debian-v1 sudo bash /tmp/fb-setup/setup-vm.sh --protocol-v3
 ```
 
-The v1 PostgreSQL profile adapts Theory A from the
+The v3 PostgreSQL profile adapts Theory A from the
 [PostgreSQL 18 low-memory experiment](https://pvrlabs.xyz/java-performance/experiments/postgresql-low-memory.html)
 to leave more memory for the application sharing the VM. That experiment used
 a read-only workload with no colocated application. Here, PostgreSQL allows
 10 connections instead of five, including one reserved superuser slot.
-See the [v1 PostgreSQL settings](framework-benchmarks/scripts/prepare-postgres.sh).
+Protocol v3 disables PostgreSQL TLS for password-authenticated loopback connections. See the [v3 protocol](framework-benchmarks/protocol-v3.md).
 
 ### PostgreSQL correctness
 
-Use the dedicated disposable database created above. The checks reset its
-tables and temporarily change its availability. Start PostgreSQL and leave
-the SSH tunnel running in a separate terminal:
-
-```sh
-tools/vm.sh exec fb-debian-v1 sudo systemctl start postgresql@18-main
-tools/vm.sh tunnel fb-debian-v1 15432 5432
-```
-
-Run the checks sequentially, with a new output path each time:
-
-```sh
-python3 framework-benchmarks/scripts/verify-postgres.py --vm fb-debian-v1 --output work/spring
-python3 framework-benchmarks/scripts/verify-postgres.py --vm fb-debian-v1 --quarkus --output work/quarkus
-python3 framework-benchmarks/scripts/verify-postgres.py --vm fb-debian-v1 --jex --output work/jex
-python3 framework-benchmarks/scripts/verify-postgres.py --vm fb-debian-v1 --micronaut --output work/micronaut
-tools/vm.sh exec fb-debian-v1 sudo systemctl stop postgresql@18-main
-```
+Follow the [v3 suite guide](framework-benchmarks/suite-v3.md) to deploy the
+seven bundles, run `verify-v3-candidates.sh` against the disposable guest
+database, and complete the shortened preparation suite.
 
 ### Benchmark execution
 
-Use the [v2 suite guide](framework-benchmarks/suite-v2.md) to prepare and run all
-four candidates on a dedicated Linux QEMU/KVM host. Keep new work under fresh
-paths in `work/`. See [Customize JVM settings](framework-benchmarks/custom-runs.md)
-to compare JVM configurations. The pre-release suite and report are archived under
-`framework-benchmarks/evidence/v1-accepted/`.
+Run the measurement in a fresh output directory with `--preparation` omitted.
+The full suite runs each candidate twice at 100 RPS during sustained
+measurement. Use the [JVM settings guide](framework-benchmarks/custom-runs.md)
+for custom comparisons.
 
-### Regenerate the published v1 report
+### Regenerate the reference report
 
-Use the implementation at the `benchmark-v1` tag to regenerate historical v1
-reports. The current runner handles v2 evidence only. The historical
-published report and v1 chart remain available in the repository.
+Extract the curated v3 evidence and run the current offline reporter.
+
+```bash
+evidence=$(mktemp -d)
+tar -xzf framework-benchmarks/evidence/v3-reference/offline-evidence.tar.gz -C "$evidence"
+python3 framework-benchmarks/scripts/colocated-suite.py report "$evidence/offline-evidence/suite.json"
+```
+
+The reporter writes `report.html` and `featured.svg` beside the manifest.
+It supports current v2 and v3 manifests. For archived datasets, use the
+[original v2 evidence notes](framework-benchmarks/evidence/v2-reference/README.md)
+and the `benchmark-v1` tag for v1 regeneration.
 
 ## Published runs and experiments
 

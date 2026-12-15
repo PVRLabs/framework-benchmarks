@@ -10,27 +10,27 @@ hardware and load can vary, so use these results to explore an idea.
 
 1. Open [PVRLabs/framework-benchmarks](https://github.com/PVRLabs/framework-benchmarks)
    and click **Fork**. Enable workflows in your fork’s **Actions** tab if prompted.
-2. Run a baseline before editing the config. Open **Actions → JVM Benchmark →
-   Run workflow**, select your branch, and start the run. If your fork already
+2. Run a baseline before editing the config. Open **Actions → Protocol v3 Benchmark →
+   Run workflow**, select your branch and Java candidates, enable **measure**, and start the run. If your fork already
    has custom settings, use a branch with the upstream config for the baseline.
 3. In your fork, open `framework-benchmarks/config-v2.json`, click the pencil
    icon, edit the `jvm` array (see [Example JVM settings](#example-jvm-settings)),
-   and commit. Open **Actions → JVM Benchmark → Run workflow**, select the
-   branch containing your committed settings, and start the run manually.
-4. Open the benchmark run. Expand **Run preparation and benchmark measurements**
+   and commit. Open **Actions → Protocol v3 Benchmark → Run workflow**, select the
+   branch containing your committed settings, enter the same Java candidate IDs, enable **measure**, and start the run manually.
+4. Open the benchmark run. Expand **Run shortened preparation suite** or **Run two measured rounds**
    for the results table. Under **Artifacts**, download
-   `benchmark-results-<run number>-<attempt>` and open `measurement/report.html`
-   after extraction. The chart, manifest, and evidence are alongside it.
+   `benchmark-results-<run number>-<attempt>` and open `measurement/report.html` for measured runs or
+   `preparation/report.html` for preparation-only runs. The chart, manifest, and evidence are alongside it.
 
 Preparation gives an early check that the apps start with your JVM settings.
-Full measurement takes about 49 minutes plus setup and preparation.
-Your fresh measurements appear under `benchmark-results-…` in **JVM Benchmark**.
+Two measured rounds take about 13 minutes of timed phases per selected candidate, plus setup, preparation and operational overhead.
+Your fresh measurements appear under `benchmark-results-…` in **Protocol v3 Benchmark**.
 To reproduce a historical v1 report, use a checkout of the `benchmark-v1` tag.
 
 ## Run locally
 
 For a controlled comparison, use any checkout on an x86-64 Linux host with
-KVM. Follow the [v2 suite guide](suite-v2.md) to prepare the VM and deploy the
+KVM. Follow the [v3 suite guide](suite-v3.md) to prepare the VM and deploy the
 applications once. Rebuild and redeploy reused bundles after pulling runner
 changes so they contain the guest runner from your current checkout.
 
@@ -45,22 +45,22 @@ Edit the copy (see [Example JVM settings](#example-jvm-settings)). Start with
 a short baseline preparation run using the upstream config.
 
 ```sh
-python3 framework-benchmarks/scripts/colocated-suite.py run --vm fb-debian-v1 \
-  --guest-run-root /var/tmp/fb-runs --preparation --output work/v1-baseline-prep \
-  --bundle jex-coilbase=/var/tmp/fb-v1-review/jex-coilbase \
-  --bundle quarkus-coilbase=/var/tmp/fb-v1-review/quarkus-coilbase \
-  --bundle spring-boot=/var/tmp/fb-v1-review/spring-boot \
-  --bundle micronaut-data-jdbc=/var/tmp/fb-v1-review/micronaut-data-jdbc
+python3 framework-benchmarks/scripts/colocated-suite.py run --protocol v3 --vm fb-debian-v1 \
+  --guest-run-root /var/tmp/fb-runs --preparation --output work/v3-baseline-prep \
+  --bundle jex-coilbase=/var/tmp/fb-v3-bundles/jex-coilbase \
+  --bundle quarkus-coilbase=/var/tmp/fb-v3-bundles/quarkus-coilbase \
+  --bundle spring-boot=/var/tmp/fb-v3-bundles/spring-boot \
+  --bundle micronaut-data-jdbc=/var/tmp/fb-v3-bundles/micronaut-data-jdbc
 ```
 
 For variant preparation, repeat with `--config work/my-jvm.json` and
-`--output work/v1-variant-prep`. Once both checks pass, repeat each command
-without `--preparation` using fresh output directories `work/v1-baseline`
-and `work/v1-variant`. Reuse the same host, guest, and bundles.
+`--output work/v3-variant-prep`. Once both checks pass, repeat each command
+without `--preparation` using fresh output directories `work/v3-baseline`
+and `work/v3-variant`. Reuse the same host, guest, and bundles.
 
 Regenerate reports only from your own experiment outputs under `work/`.
 For example, run
-`python3 framework-benchmarks/scripts/colocated-suite.py report work/v1-variant/suite.json`.
+`python3 framework-benchmarks/scripts/colocated-suite.py report work/v3-variant/suite.json`.
 
 ## Example JVM settings
 

@@ -19,13 +19,40 @@ class FeaturedTest(unittest.TestCase):
                                        'available_mib': 160 + round_number}})
             for round_number in (1, 2) for key in suite.LABELS
         ]
-        data = dict(status='completed', protocol=suite.protocol(), candidates=runs)
+        data = dict(status='completed', protocol=suite.protocol(version='v3'), candidates=runs)
         svg = suite.featured_svg(data)
         self.assertEqual(svg, suite.featured_svg(data))
-        labels = [element.text for element in ElementTree.fromstring(svg).iter('{http://www.w3.org/2000/svg}text')]
-        self.assertIn("App readiness (s)", labels)
+        document = ElementTree.fromstring(svg)
+        namespace = {'svg': 'http://www.w3.org/2000/svg'}
+        self.assertIsNotNone(document.find('.//svg:g[@transform="translate(36 24)"]', namespace))
+        link = document.find('.//svg:a', namespace)
+        self.assertEqual(link.attrib['href'], 'https://github.com/PVRLabs/framework-benchmarks')
+        labels = [element.text for element in document.findall('.//svg:text', namespace)]
+        panels = [r for r in document.findall('.//svg:rect', namespace) if r.get('width') == '554']
+        self.assertEqual(len(panels), 4)
+        bars = [r for r in document.findall('.//svg:rect', namespace) if r.get('height') == '14']
+        self.assertEqual(len(bars), 4 * 7 * 2)
+        for panel, start in zip(panels, range(0, len(bars), 14)):
+            with self.subTest(panel=panel.attrib):
+                top = int(panel.attrib['y'])
+                bottom = top + int(panel.attrib['height'])
+                for bar in bars[start:start+14]:
+                    self.assertGreaterEqual(int(bar.attrib['y']), top)
+                    self.assertLess(int(bar.attrib['y']) + int(bar.attrib['height']), bottom)
+        for upper, lower in zip(panels[:2], panels[2:]):
+            self.assertLess(int(upper.attrib['y']) + int(upper.attrib['height']), int(lower.attrib['y']))
+        for heading in ('App readiness (s)', 'Sampled peak app RSS (MiB)',
+                        'Sustained p99 latency (ms)', 'Min guest MemAvailable (MiB)'):
+            self.assertEqual(labels.count(heading), 1)
+        self.assertEqual(labels.count('Framework Benchmarks'), 1)
+        self.assertEqual(len(document.findall('.//svg:g[@aria-hidden="true"]', namespace)), 1)
+        self.assertIsNone(document.find('.//svg:svg', namespace))
+        self.assertNotIn('Mean sampled peak app RSS at 100 RPS', labels)
         self.assertTrue(any("100 RPS sustained" in label for label in labels))
-        self.assertTrue(any("HotSpot 27" in label for label in labels))
+        self.assertTrue(any("HotSpot 27, Go and Rust" in label for label in labels))
+        native = dict(data, candidates=[run for run in runs if run['id'] in ('go-net-http', 'rust-axum')])
+        self.assertIn('Go and Rust', suite.featured_svg(native))
+        self.assertNotIn('HotSpot', suite.featured_svg(native))
         custom = dict(suite.benchmark_config.STANDARD, jvm=['-Xmx90m'])
         digest = suite.benchmark_config.sha256(custom)
         custom_svg = suite.featured_svg(dict(data, protocol=suite.protocol(config=custom),
@@ -35,7 +62,7 @@ class FeaturedTest(unittest.TestCase):
         for label in ('Jex + Jdbi', 'Quarkus + Jdbi', 'Spring Boot + JDBC', 'Micronaut Data JDBC'):
             self.assertEqual(labels.count(label), 4)
         for value in ('2.00', '3.00', '143.00', '144.00', '12.00', '13.00', '161.00', '162.00'):
-            self.assertEqual(labels.count(value), 4)
+            self.assertEqual(labels.count(value), len(suite.LABELS))
         for status in ('incomplete', 'failed'):
             self.assertIsNone(suite.featured_svg(dict(data, status=status)))
         self.assertIsNone(suite.featured_svg(dict(data, protocol=suite.protocol(True))))

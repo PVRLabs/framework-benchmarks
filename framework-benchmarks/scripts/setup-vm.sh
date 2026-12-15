@@ -25,7 +25,7 @@ apt-get update
 pg_version=18.7-1.pgdg13+5
 apt-get install -y --no-install-recommends "postgresql-18=$pg_version" "postgresql-client-18=$pg_version"
 apt-mark hold postgresql-18 postgresql-client-18
-bash "$here/prepare-postgres.sh"
+bash "$here/prepare-postgres.sh" "${1:---protocol-v3}"
 swapoff -a
 sed -i.bak '/^[^#].*[[:space:]]swap[[:space:]]/s/^/# framework-benchmarks no swap: /' /etc/fstab
 mkdir -p /opt/boot27

@@ -1,8 +1,8 @@
 # Avaje Jex + CoilBase Portfolio
 
-Market Replay Portfolio using Avaje Jex 3.6, Avaje HTTP 3.12.1 generated
-controllers, CoilBase Core/Jex 0.1.0-preview5, HikariCP 7.0.2 and PostgreSQL
-JDBC 42.7.8. JDK 21+ is required. CoilBase resolves through the public repository
+Market Replay Portfolio using Avaje Jex 3.7, Avaje HTTP 3.13 generated
+controllers, CoilBase Core/Jex 0.2.0, HikariCP 7.1.0 and PostgreSQL
+JDBC 42.7.15. JDK 21+ is required. CoilBase resolves through the public repository
 `https://pvrlabs.github.io/maven/` declared in the POM.
 
 ```sh

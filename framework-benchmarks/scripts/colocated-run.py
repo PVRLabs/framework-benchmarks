@@ -237,7 +237,7 @@ def main(argv=None, *, jvm_config=STANDARD):
     p.add_argument('--output',type=Path,required=True)
     p.add_argument('--guest-run-root', default='/tmp/fb-runs',
                    help='guest directory under which run evidence is created')
-    p.add_argument('--candidate',default='jex-coilbase',choices=['jex-coilbase','quarkus-coilbase','spring-boot', 'micronaut-data-jdbc'])
+    p.add_argument('--candidate',default='jex-coilbase',choices=['jex-coilbase','quarkus-coilbase','spring-boot', 'micronaut-data-jdbc', 'helidon-data-jdbc', 'go-net-http', 'rust-axum'])
     p.add_argument('--failure-probe',action='store_true',help='deliberately unreachable fixture; readiness must fail')
     p.add_argument('--preparation',action='store_true')
     load = p.add_mutually_exclusive_group()
@@ -247,6 +247,7 @@ def main(argv=None, *, jvm_config=STANDARD):
     p.add_argument('--warmup-seconds', type=int, default=0)
     p.add_argument('--workers', type=int, default=8)
     p.add_argument('--suite-light-seconds', type=int, choices=range(1, 61), metavar='1..60')
+    p.add_argument('--require-postgres-v3', action='store_true')
     p.add_argument('--require-debian-13', action='store_true')
     a = p.parse_args(argv)
     if a.suite_light_seconds and not (a.duration_seconds and a.warmup_seconds):
@@ -311,6 +312,8 @@ def main(argv=None, *, jvm_config=STANDARD):
         if a.failure_probe: command += ['--fixture-url','http://127.0.0.1:1/quotes']
         if a.require_debian_13:
             command.append('--require-debian-13')
+        if a.require_postgres_v3:
+            command.append('--require-postgres-v3')
         if a.preparation:
             idle_seconds = PREPARATION_IDLE_SECONDS if a.suite_light_seconds else 2
             command += ['--idle-seconds',str(idle_seconds),'--stabilize-seconds','1']

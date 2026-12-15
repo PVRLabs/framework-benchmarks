@@ -1,6 +1,6 @@
 # Micronaut HTTP + Micronaut Data JDBC
 
-This Market Replay Portfolio v1 candidate serves HTTP with Micronaut and Netty.
+This Market Replay Portfolio candidate serves HTTP with Micronaut and Netty.
 Micronaut Data JDBC provides compile-time PostgreSQL repository implementations
 and HikariCP manages up to four connections. The pool grows on demand and waits
 up to two seconds to acquire a connection. The Data JDBC dependency brings in
@@ -9,19 +9,18 @@ all persistence.
 
 | Component | Version |
 | --- | --- |
-| Micronaut Platform | 5.2.1 |
-| Micronaut Framework and HTTP Server Netty | 5.2.11 |
-| Micronaut Data JDBC | 5.2.0 |
-| Micronaut SQL JDBC Hikari integration | 7.2.0 |
+| Micronaut Platform | 5.2.10 |
+| Micronaut Framework and HTTP Server Netty | 5.2.30 |
+| Micronaut Data JDBC | 5.2.5 |
+| Micronaut SQL JDBC Hikari integration | 7.2.1 |
 | HikariCP | 7.1.0 |
-| PostgreSQL JDBC | 42.7.13 |
-| Netty | 4.2.18.Final |
+| PostgreSQL JDBC | 42.7.15 |
+| Netty | 4.2.22.Final |
 | Jackson Databind | 3.2.3 |
 | Logback | 1.5.37 |
 
 The [Maven POM](pom.xml) uses the Micronaut platform to align dependency
-versions and pins PostgreSQL JDBC to the driver version used by Spring Boot
-and Quarkus in the pre-release comparison.
+versions and pins PostgreSQL JDBC directly. The versions above reflect the resolved runtime bundle.
 
 The build packages the reference PostgreSQL schema. Seed initialization is
 transactional and uses the same row-by-row seed formula as the reference.
@@ -44,4 +43,4 @@ and launch with `java -jar portfolio-micronaut-data-jdbc.jar`. The app binds to
 loopback and uses the suite's `SERVER_PORT`, `MARKET_DB_*`,
 `PORTFOLIO_SEED_USERS` and `MARKET_POLL_*` inputs. It also accepts
 `MARKET_FIXTURE_URL`. See the [shared PostgreSQL verification instructions](../../README.md#postgresql-correctness)
-and the [v2 suite guide](../suite-v2.md).
+and the [v3 suite guide](../suite-v3.md).
