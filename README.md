@@ -6,6 +6,20 @@ memory consumption, throughput, and latency with equivalent applications, shared
 workloads, and documented environments. Correctness checks establish comparable
 behavior before measurement.
 
+## Candidate selection
+
+Established frameworks such as Spring Boot provide mainstream reference points
+alongside frameworks and runtimes chosen for their potential resource efficiency.
+The maintained benchmark uses SQL-first persistence and targets a budget VPS
+with 1 vCPU, 512 MiB RAM, no swap, and colocated PostgreSQL.
+
+[StatLite](https://github.com/PVRLabs/statlite) is a lightweight, self-hosted
+application monitoring tool for small servers. Running it alongside the
+application and PostgreSQL on the same VPS is a stretch goal. Controlled
+performance runs exclude monitoring to limit measurement variability. See the
+[candidate selection guide](framework-benchmarks/candidate-selection.md) for
+the SQL-first rationale and optional operational experiments.
+
 ## Reference candidates
 
 - [Jex + Jdbi](framework-benchmarks/jex-coilbase/README.md)
@@ -62,25 +76,7 @@ protocol. Share your configuration and results in a GitHub issue or pull request
 [Run locally](framework-benchmarks/custom-runs.md#run-locally) ·
 [Run with GitHub Actions](framework-benchmarks/custom-runs.md#run-with-github-actions)
 
-### Why CoilBase instead of Hibernate in Quarkus?
-
-Spring Boot + Spring JDBC is the reference implementation. This benchmark
-compares lightweight, SQL-first applications with equivalent functionality.
-Quarkus REST handles HTTP, Quarkus supplies JDBC connectivity, and Agroal
-manages the connection pool. The Quarkus target uses only `coilbase-core`
-from CoilBase, with Jdbi for SQL access and explicit transaction management.
-Neither `coilbase-jex` nor Avaje Jex is part of this target.
-
-In the earlier [Hibernate isolation experiment](https://pvrlabs.xyz/java-performance/experiments/jpa-memory-experiment-revisited.html),
-the same demo app used either Jdbi or direct Hibernate without Spring Data JPA.
-Under the mixed workload, the Jdbi implementation used about 55–58 MiB less
-process RSS (95.2–96.4 MiB versus 151.8–153.6 MiB). That is an application-level
-difference, not an isolated measurement of Hibernate's library overhead. It
-motivates keeping Hibernate ORM outside the current SQL-first comparison.
-
-Readers interested in Hibernate or another persistence approach are welcome to
-reproduce the benchmark and submit a proposal or PR with supporting measurements.
-Additions should answer a specific comparison question.
+### Historical benchmarks and reporting
 
 See the [v2 reference report](framework-benchmarks/evidence/v2-reference/README.md),
 [measurements and provenance](framework-benchmarks/evidence/v2-reference/measurements.json),
