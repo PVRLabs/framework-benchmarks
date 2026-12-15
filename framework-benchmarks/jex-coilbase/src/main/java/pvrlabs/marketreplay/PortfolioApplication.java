@@ -68,7 +68,7 @@ public final class PortfolioApplication extends CoilBaseJexApplication {
     public static void main(String[] args) {
         var app = new PortfolioApplication();
         try {
-            app.start(Integer.parseInt(env("SERVER_PORT", "8080")));
+            app.enableMonitoring().start(Integer.parseInt(env("SERVER_PORT", "8080")));
             app.scheduler.start();
         } catch (RuntimeException | Error e) {
             if (app.scheduler != null) app.scheduler.stop();

@@ -56,6 +56,7 @@ func main() {
 }
 
 func run() error {
+	metrics := newStatLiteRecorder(time.Now(), "UP")
 	ctx, cancel := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer cancel()
 
@@ -84,7 +85,9 @@ func run() error {
 		return errors.New("invalid poll timing")
 	}
 
-	server := &http.Server{Addr: ":" + env("SERVER_PORT", "8080"), Handler: app.routes(),
+	mux := app.routes()
+	mux.HandleFunc("GET "+statLiteMetricsPath, metrics.metricsHandler)
+	server := &http.Server{Addr: ":" + env("SERVER_PORT", "8080"), Handler: metrics.middleware(mux),
 		ReadHeaderTimeout: 5 * time.Second}
 	listener, err := net.Listen("tcp", server.Addr)
 	if err != nil {

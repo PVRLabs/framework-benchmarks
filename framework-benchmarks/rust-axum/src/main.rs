@@ -1,7 +1,9 @@
+mod axum_metrics;
+mod metrics;
 mod portfolio;
 mod quotes;
 
-use std::{env, error::Error, str::FromStr, time::Duration};
+use std::{env, error::Error, str::FromStr, sync::Arc, time::Duration};
 
 use axum::{
     Json, Router,
@@ -38,6 +40,7 @@ async fn main() -> Result<(), Failure> {
         return Ok(());
     }
 
+    let metrics = Arc::new(metrics::Metrics::new());
     let mut terminate = signal(SignalKind::terminate())?;
     let mut interrupt = signal(SignalKind::interrupt())?;
     let url = setting(
@@ -84,7 +87,9 @@ async fn main() -> Result<(), Failure> {
         .route("/users/{id}/holdings/{symbol}", put(portfolio::edit))
         .route("/api/quotes/latest", get(quotes::latest))
         .route("/api/quotes/history", get(quotes::history))
+        .fallback(|| async { StatusCode::NOT_FOUND })
         .with_state(db.clone());
+    let router = axum_metrics::instrument(router, metrics, || "UP");
     let result = axum::serve(listener, router)
         .with_graceful_shutdown(async move {
             tokio::select! {

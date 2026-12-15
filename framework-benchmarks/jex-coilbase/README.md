@@ -45,7 +45,12 @@ python3 framework-benchmarks/scripts/verify-postgres.py --jex \
 This destructively resets the dedicated disposable database, reuses the same
 HTTP/SQL assertions and fixture, and retains logs, settings, package hashes and
 per-launch configuration. Functional host-JVM verification does not establish
-colocated 512 MiB feasibility or performance. No monitoring is enabled.
+colocated 512 MiB feasibility or performance.
+
+CoilBase monitoring is enabled through `enableMonitoring()`. Use the
+`statlite-metrics` target with `/statlite/metrics` for request totals, errors,
+duration, application status, uptime, and JVM heap. CoilBase checks database
+health at startup and every 60 seconds.
 
 Application logging uses `System.Logger`. HikariCP's transitive SLF4J API is
 routed to JUL through runtime `slf4j-jdk14` 2.0.17; no logging configuration is

@@ -8,10 +8,17 @@ import io.helidon.config.Config;
 import io.helidon.config.ConfigSources;
 import io.helidon.data.jdbc.JdbcClient;
 import io.helidon.http.HeaderNames;
+import io.helidon.metrics.api.MeterRegistry;
 import io.helidon.service.registry.Services;
 import io.helidon.webserver.WebServer;
 import io.helidon.webserver.http.HttpRouting;
 import io.helidon.webserver.http.ServerResponse;
+import io.micrometer.core.instrument.composite.CompositeMeterRegistry;
+import io.micrometer.prometheusmetrics.PrometheusMeterRegistry;
+import io.opentelemetry.api.OpenTelemetry;
+import io.opentelemetry.exporter.prometheus.PrometheusMetricReader;
+import io.opentelemetry.sdk.OpenTelemetrySdk;
+import io.opentelemetry.sdk.metrics.SdkMeterProvider;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -76,13 +83,33 @@ public final class PortfolioApplication {
                 .error(MarketPricesUnavailableException.class, (req, res, e) ->
                         error(res, 503, "market_prices_unavailable"))
                 .error(NumberFormatException.class, (req, res, e) -> error(res, 400, "invalid_user_id"));
+        var telemetry = configureHttpMetrics();
         var server = WebServer.builder().host("127.0.0.1").port(Integer.parseInt(env("SERVER_PORT", "8080")))
                 .addRouting(routing).build().start();
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
             scheduler.stop();
             server.stop();
+            telemetry.close();
         }, "portfolio-shutdown"));
         scheduler.start();
+    }
+
+    private static OpenTelemetrySdk configureHttpMetrics() {
+        // Helidon records the standard HTTP duration histogram through OpenTelemetry.
+        // The official pull reader exposes it through the existing Helidon scrape.
+        var prometheus = Services.get(MeterRegistry.class)
+                .unwrap(CompositeMeterRegistry.class)
+                .getRegistries().stream()
+                .filter(PrometheusMeterRegistry.class::isInstance)
+                .map(PrometheusMeterRegistry.class::cast)
+                .findFirst().orElseThrow();
+        var reader = PrometheusMetricReader.create();
+        var telemetry = OpenTelemetrySdk.builder()
+                .setMeterProvider(SdkMeterProvider.builder().registerMetricReader(reader).build())
+                .build();
+        prometheus.getPrometheusRegistry().register(reader);
+        Services.set(OpenTelemetry.class, telemetry);
+        return telemetry;
     }
 
     public record QuantityRequest(BigDecimal quantity) {}

@@ -22,6 +22,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'framework-benchmarks/tests'))
 from postgres_correctness import Database, check, eventually, request, seed
 from http_correctness import check as http_check
+from metrics_correctness import check as metrics_check
 
 # Reuse the real checked-in CSV/replay implementation for controlled HTTP input.
 spec = importlib.util.spec_from_file_location('portfolio_fixture', ROOT/'market-replay-portfolio/fixture/server.py')
@@ -217,6 +218,9 @@ def main():
             request(base,'/readyz',expected=503)
             request(base,'/users/1/portfolio',expected=503)
             assert db.sql('SELECT count(*) FROM quote_samples;') == '0'
+            summary['metrics'] = metrics_check(base, summary['target'], args.output)
+            metrics_source = 'StatLite-compatible metrics' if summary['metrics']['target_type'] else 'Helidon native metrics'
+            passed(metrics_source + ' report successful, 404 and 503 traffic with duration and runtime signals')
             passed('fresh seed and readiness DOWN without prices')
             stop(app)
             fixture = subprocess.Popen(['python3',str(ROOT/'market-replay-portfolio/fixture/server.py'),
