@@ -13,12 +13,16 @@ alongside frameworks and runtimes chosen for their potential resource efficiency
 The maintained benchmark uses SQL-first persistence and targets a budget VPS
 with 1 vCPU, 512 MiB RAM, no swap, and colocated PostgreSQL.
 
-[StatLite](https://github.com/PVRLabs/statlite) is a lightweight, self-hosted
-application monitoring tool for small servers. Running it alongside the
-application and PostgreSQL on the same VPS is a stretch goal. Controlled
-performance runs exclude monitoring to limit measurement variability. See the
-[candidate selection guide](framework-benchmarks/candidate-selection.md) for
-the SQL-first rationale and optional operational experiments.
+In a realistic deployment, there should also be sufficient resources for
+application monitoring. As a stretch goal, we aim to validate that the
+application, PostgreSQL, and a lightweight monitoring solution such as
+[StatLite](https://github.com/PVRLabs/statlite) can coexist on the same VPS.
+Controlled performance runs exclude monitoring to minimize measurement
+variability.
+
+See the [candidate selection guide](framework-benchmarks/candidate-selection.md)
+for the detailed selection criteria, SQL-first rationale, and operational
+evaluation goals.
 
 ## Reference candidates
 
