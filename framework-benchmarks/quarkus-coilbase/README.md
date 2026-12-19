@@ -1,7 +1,7 @@
 # Quarkus REST + CoilBase Portfolio
 
 Market Replay Portfolio using Quarkus REST/Jackson 4.0.2, CoilBase Core
-0.2.0 (Jdbi), PostgreSQL JDBC and Quarkus-managed Agroal (maximum four
+0.2.1 (Jdbi), PostgreSQL JDBC and Quarkus-managed Agroal (maximum four
 connections, READ COMMITTED). Build with JDK 21 or newer:
 
 ```sh
@@ -9,7 +9,7 @@ mvn -f framework-benchmarks/quarkus-coilbase/pom.xml package
 java -jar framework-benchmarks/quarkus-coilbase/target/quarkus-app/quarkus-run.jar
 ```
 
-CoilBase preview artifacts resolve from the public PVR Labs Maven repository
+CoilBase artifacts resolve from the public PVR Labs Maven repository
 `https://pvrlabs.github.io/maven/`, declared in the POM; they are not on Maven
 Central. No credentials or local CoilBase installation are required. To verify
 resolution independently of the normal local cache, use a new empty directory:
@@ -54,3 +54,9 @@ This resets the disposable `fb_baseline` database. The verifier runs the same
 HTTP/SQL, controlled concurrency, ingestion-fault, restart, outage and reset
 checks as the reference. These host-JVM checks establish functional behavior;
 they do not establish colocated VM feasibility or performance.
+
+## Observability
+
+Micrometer exposes request duration, status counts, JVM and process metrics
+at `/q/metrics`. SmallRye Health serves `/q/health`. The application retains
+`/actuator/health` for the shared database recovery checks.

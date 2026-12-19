@@ -1,5 +1,7 @@
 package pvrlabs.marketreplay;
 
+import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
+
 import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -14,12 +16,12 @@ class QuoteController {
         this.repository = repository;
     }
 
-    @GetMapping("/latest")
+    @GetMapping(value = "/latest", produces = APPLICATION_JSON_VALUE)
     List<QuoteObservation> latest() {
         return repository.latest();
     }
 
-    @GetMapping("/history")
+    @GetMapping(value = "/history", produces = APPLICATION_JSON_VALUE)
     List<QuoteObservation> history() {
         return repository.history();
     }

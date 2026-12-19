@@ -1,5 +1,7 @@
 package pvrlabs.marketreplay;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import io.avaje.jex.Jex;
 
 import org.jdbi.v3.core.Jdbi;
@@ -11,8 +13,14 @@ import java.net.URI;
 import javax.sql.DataSource;
 
 public final class PortfolioApplication extends CoilBaseJexApplication {
+    private final ObjectMapper json = super.objectMapper();
     private QuotePollScheduler scheduler;
     private Jdbi healthDatabase;
+
+    @Override
+    protected ObjectMapper objectMapper() {
+        return json;
+    }
 
     static String env(String key, String fallback) {
         return System.getenv().getOrDefault(key, fallback);

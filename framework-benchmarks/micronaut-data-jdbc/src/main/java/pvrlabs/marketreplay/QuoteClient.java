@@ -15,7 +15,7 @@ import java.time.Duration;
 
 @Singleton
 class QuoteClient {
-    private final URI quotesUri;
+    private final HttpRequest request;
     private final HttpClient httpClient;
     private final JsonMapper jsonMapper;
 
@@ -23,14 +23,12 @@ class QuoteClient {
             @Value("${market.fixture-url:http://127.0.0.1:8090/quotes}")
                     URI quotesUri,
             JsonMapper jsonMapper) {
-        this.quotesUri = quotesUri;
+        this.request = HttpRequest.newBuilder(quotesUri).timeout(Duration.ofSeconds(5)).GET().build();
         this.jsonMapper = jsonMapper;
         this.httpClient = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(3)).build();
     }
 
     QuoteBatch fetch() throws IOException, InterruptedException {
-        HttpRequest request =
-                HttpRequest.newBuilder(quotesUri).timeout(Duration.ofSeconds(5)).GET().build();
         HttpResponse<byte[]> response =
                 httpClient.send(request, HttpResponse.BodyHandlers.ofByteArray());
         if (response.statusCode() != 200) {

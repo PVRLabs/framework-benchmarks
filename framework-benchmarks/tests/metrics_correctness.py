@@ -46,7 +46,7 @@ def number(value, name, minimum=0):
     return value
 
 
-def direct(body, candidate):
+def direct(body, candidate, *, after_traffic=False):
     snapshot = json.loads(body)
     assert snapshot["schema"] == "statlite-metrics/v1", snapshot
     assert snapshot["integration"] == INTEGRATIONS[candidate], snapshot
@@ -63,13 +63,12 @@ def direct(body, candidate):
     for key in DIRECT_COUNTERS:
         number(metrics[key], key)
     number(metrics["uptime_seconds"], "uptime_seconds", minimum=1e-9)
-    if candidate != "rust-axum":
-        number(metrics["runtime_heap_used_bytes"], "runtime_heap_used_bytes")
-    if candidate == "go-net-http":
-        number(metrics["process_cpu_usage"], "process_cpu_usage")
-    for key in ("runtime_heap_used_bytes", "process_cpu_usage"):
-        if key in metrics:
-            number(metrics[key], key)
+    # Jex and Rust may need the baseline scrape to initialize CPU deltas.
+    required = after_traffic and sys.platform == "linux"
+    if required or candidate != "rust-axum" or "runtime_heap_used_bytes" in metrics:
+        number(metrics.get("runtime_heap_used_bytes"), "runtime_heap_used_bytes", minimum=1)
+    if required or candidate == "go-net-http" or "process_cpu_usage" in metrics:
+        number(metrics.get("process_cpu_usage"), "process_cpu_usage")
     return metrics
 
 
@@ -126,8 +125,8 @@ def check(base, candidate, output):
     )
     accept = "text/plain" if health else "application/json"
 
-    def parse(body):
-        return prometheus(body, contract) if health else direct(body, candidate)
+    def parse(body, *, after_traffic=False):
+        return prometheus(body, contract) if health else direct(body, candidate, after_traffic=after_traffic)
 
     baseline = fetch(base, path, accept=accept)
     (output / "metrics-before-traffic.txt").write_text(baseline)
@@ -144,7 +143,7 @@ def check(base, candidate, output):
     def observed():
         body = fetch(base, path, accept=accept)
         (output / "metrics-after-traffic.txt").write_text(body)
-        after = parse(body)
+        after = parse(body, after_traffic=True)
         if health:
             for status in ("200", "404", "503"):
                 count = ("count", status)
@@ -154,10 +153,6 @@ def check(base, candidate, output):
                 if after.get(duration, 0) <= before.get(duration, 0):
                     return False
         else:
-            if candidate == "rust-axum" and sys.platform == "linux":
-                # The baseline scrape initializes the Linux CPU sampler.
-                number(after.get("process_cpu_usage"), "process_cpu_usage")
-                number(after.get("runtime_heap_used_bytes"), "runtime_heap_used_bytes", minimum=1)
             for key, delta in zip(DIRECT_COUNTERS[:4], (3, 1, 1, 1)):
                 if after[key] - before[key] != delta:
                     return False

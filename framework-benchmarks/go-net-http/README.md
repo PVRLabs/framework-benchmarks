@@ -36,3 +36,9 @@ under a fresh guest release prefix. For the historical roster, use the v2 suite 
 Use `--preparation --fail-fast` and a fresh output directory for the smoke
 suite. For the approved measurement, omit `--preparation` and choose a new
 output directory. The Go comparison plans two rounds with Go fifth in each.
+
+## Observability
+
+The `/statlite/metrics` endpoint reports HTTP counts and duration, uptime,
+CPU usage and Go heap usage. Linux acceptance requires positive heap bytes
+and finite nonnegative CPU usage. The common guest sampler records RSS.

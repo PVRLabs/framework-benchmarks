@@ -15,7 +15,7 @@ import java.time.Duration;
 
 @ApplicationScoped
 class QuoteClient {
-    private final URI quotesUri;
+    private final HttpRequest request;
     private final HttpClient httpClient;
     private final ObjectMapper objectMapper;
 
@@ -25,14 +25,12 @@ class QuoteClient {
                             defaultValue = "http://127.0.0.1:8090/quotes")
                     URI quotesUri,
             ObjectMapper objectMapper) {
-        this.quotesUri = quotesUri;
+        this.request = HttpRequest.newBuilder(quotesUri).timeout(Duration.ofSeconds(5)).GET().build();
         this.objectMapper = objectMapper;
         this.httpClient = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(3)).build();
     }
 
     QuoteBatch fetch() throws IOException, InterruptedException {
-        HttpRequest request =
-                HttpRequest.newBuilder(quotesUri).timeout(Duration.ofSeconds(5)).GET().build();
         HttpResponse<byte[]> response =
                 httpClient.send(request, HttpResponse.BodyHandlers.ofByteArray());
         if (response.statusCode() != 200) {

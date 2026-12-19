@@ -13,14 +13,14 @@ for candidate do
     case "$candidate" in
         spring-boot)
             app=market-replay-portfolio/app
-            mvn -B -f "$app/pom.xml" package dependency:tree -DoutputFile=target/dependencies.txt
+            mvn -B -P reference -f "$app/pom.xml" clean package dependency:tree -DoutputFile=target/dependencies.txt
             java -Djarmode=tools -jar "$app/target/market-replay-portfolio-0.1.0-SNAPSHOT.jar" extract --destination "$bundle"
             mv "$bundle/"{market-replay-portfolio-0.1.0-SNAPSHOT,application}.jar
             cp "$app/target/dependencies.txt" "$bundle/"
             ;;
         jex-coilbase|quarkus-coilbase|micronaut-data-jdbc|helidon-data-jdbc)
             app="$framework/$candidate"
-            mvn -B -f "$app/pom.xml" package dependency:tree -DoutputFile=target/dependencies.txt
+            mvn -B -f "$app/pom.xml" clean package dependency:tree -DoutputFile=target/dependencies.txt
             case "$candidate" in
                 jex-coilbase) cp -a "$app/target/"{portfolio-jex-coilbase.jar,lib} "$bundle/" ;;
                 quarkus-coilbase) cp -a "$app/target/quarkus-app" "$bundle/" ;;

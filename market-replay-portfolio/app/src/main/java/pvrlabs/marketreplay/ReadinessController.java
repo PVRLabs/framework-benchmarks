@@ -1,5 +1,7 @@
 package pvrlabs.marketreplay;
 
+import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
+
 import java.util.Map;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -13,7 +15,7 @@ class ReadinessController {
         this.service = service;
     }
 
-    @GetMapping("/readyz")
+    @GetMapping(value = "/readyz", produces = APPLICATION_JSON_VALUE)
     ResponseEntity<Map<String, String>> ready() {
         if (service.isReady()) {
             return ResponseEntity.ok(Map.of("status", "UP"));

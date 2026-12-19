@@ -22,3 +22,17 @@ quote snapshots at the configured replay interval. Each application polls that
 fixture, persists quote history in PostgreSQL, and uses persisted prices to
 value portfolios. See the [main README](../README.md) for results, methodology, and
 build and test commands.
+
+## Spring Boot reference build
+
+The [v3 builder](../framework-benchmarks/scripts/build-v3-bundles.sh) runs
+`mvn -B -P reference -f market-replay-portfolio/app/pom.xml clean package`
+and extracts the application. Run that distribution with
+`SPRING_PROFILES_ACTIVE=postgres`. Only PostgreSQL ships in the reference
+build. H2 remains on the test classpath. The default Maven build retains
+H2, MariaDB and PostgreSQL for standalone use.
+
+Spring Boot 4.2.1 supplies Jackson 3 for MVC and the quote client. The
+application uses JSON endpoints and disables form and multipart processing.
+Actuator exposes health at `/actuator/health` and Micrometer exports HTTP,
+JVM and process metrics at `/actuator/prometheus`.

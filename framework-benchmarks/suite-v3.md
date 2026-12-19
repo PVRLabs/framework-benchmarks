@@ -33,3 +33,17 @@ Review the build inventories, artifact hashes, correctness results and the prepa
 Preparation runs each selected candidate once with shortened workload windows. The measured suite runs each candidate twice, sequentially, with a fresh database and process for each run. Each run includes readiness, 10 seconds of stabilization, 30 seconds idle, 30 seconds at 5 RPS, 125 seconds of warm-up at 100 RPS and 185 seconds of sustained measurement at 100 RPS. Readiness includes application-specific database initialization and first-quote availability. The complete roster schedules 259,000 sustained requests and 88 minutes and 40 seconds of timed phases, plus readiness, reset and collection overhead.
 
 Regenerate the report offline with `python3 framework-benchmarks/scripts/colocated-suite.py report PATH/TO/suite.json`. The report checks artifact consistency, input identity, zero workload errors, zero timeouts, zero unsent requests, memory and cleanup evidence. Keep preparation evidence separate from measured runs.
+
+## Instrumentation and acceptance
+
+Build clean distributions and use fresh destination paths. The Spring
+reference profile packages PostgreSQL alone. Inspect the runtime libraries
+in the extracted bundle separately from test dependencies in the Maven tree.
+
+The verifier samples each metrics endpoint before and after successful, 404
+and 503 traffic. Linux checks require CPU and memory samples from Jex, Go
+and Rust after the initial scrape. See each candidate README for the metric
+definitions and Helidon limitations. Leave instrumentation enabled throughout
+the suite. Run neither StatLite nor periodic endpoint scrapes during the
+workload. Keep the common guest sampler and the application's built-in
+health checks enabled.

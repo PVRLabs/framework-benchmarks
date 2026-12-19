@@ -33,3 +33,10 @@ executable as `fb-rust-axum` beside the shared `colocated-guest.py` and
 Use `--preparation --fail-fast` for a short smoke. For measurement, use a fresh
 output directory and the default v2 phases. One suite invocation produces
 both rounds at 100 RPS in a single manifest.
+
+## Observability
+
+The `/statlite/metrics` endpoint reports HTTP counts and duration and uptime.
+On Linux, the first sample initializes the CPU baseline. The next sample
+must include finite nonnegative CPU usage and positive RSS. The shared
+`runtime_heap_used_bytes` field carries RSS here, unlike Go heap usage.

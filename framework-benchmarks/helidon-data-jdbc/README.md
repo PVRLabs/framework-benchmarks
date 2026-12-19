@@ -26,3 +26,13 @@ Copy this candidate's distribution contents, `colocated-guest.py`, and
 `benchmark-preflight.py` into a fifth bundle. To include it in the local v2
 suite, add both `--helidon-comparison` and
 `--bundle helidon-data-jdbc=/absolute/guest/path` to the normal four-bundle command.
+
+## Observability
+
+Helidon serves native heap and uptime meters and the OpenTelemetry HTTP
+duration histogram at `/observe/metrics`. The pull reader uses the existing
+Prometheus registry. Its 1.63.0-alpha version is compatible with the current
+Prometheus model. Verify status counts and cumulative durations for 200,
+404 and 503 responses. This schema has no matching StatLite target. The
+check does not require a process CPU series. Use the common Linux sampler
+for process comparisons.
