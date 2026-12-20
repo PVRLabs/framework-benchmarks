@@ -16,7 +16,7 @@ with 1 vCPU, 512 MiB RAM, no swap, and colocated PostgreSQL.
 [StatLite](https://github.com/PVRLabs/statlite) is a lightweight, self-hosted
 application monitoring tool for small servers. Running it alongside the
 application and PostgreSQL on the same VPS is a stretch goal. Controlled
-performance runs exclude monitoring to limit measurement variability. See the
+performance runs exclude external collectors and periodic scraping. See the
 [candidate selection guide](framework-benchmarks/candidate-selection.md) for
 the SQL-first rationale and optional operational experiments.
 
@@ -54,13 +54,18 @@ using password-authenticated TCP loopback with TLS disabled. Java used HotSpot
 259,000 scheduled requests with zero workload errors, timeouts, unsent requests
 or OOM kills.
 
-![Protocol v3 results for seven stacks across both rounds. Panels show readiness, peak application RSS, sustained p99 and minimum guest MemAvailable.](framework-benchmarks/evidence/v3-reference/featured.svg)
+All seven implementations expose application metrics. Instrumentation stayed enabled during measurement. We verified endpoints during preparation and ran neither StatLite nor periodic scrapes during the timed phases.
+
+![Protocol v3 two-round averages for seven stacks. Panels show readiness, peak application RSS, sustained p99 and minimum guest MemAvailable.](framework-benchmarks/evidence/v3-reference/means.svg)
 
 Go and Rust averaged under half a second to readiness and under 17 MiB of
-sampled peak app RSS. The five Java stacks averaged 4.32–10.47 seconds
-and 150.58–230.49 MiB. Across all stacks, two-round mean sustained p99
-ranged from 7.15 to 9.65 ms. Readiness includes database initialization and
+sampled peak app RSS. The five Java stacks averaged 4.46–9.99 seconds
+and 151.03–224.72 MiB. Across all stacks, two-round mean sustained p99
+ranged from 6.97 to 9.25 ms. Readiness includes database initialization and
 first quote, and latency includes client scheduling and SSH transport.
+
+Compared with the [previous v3 reference](framework-benchmarks/evidence/v3-reference-20261214/README.md),
+Spring Boot’s mean sampled peak RSS fell 5.9%, from 230.49 to 216.92 MiB. Dependency cleanup, version updates and application changes occurred together, so the comparison cannot isolate the effect of cleanup or instrumentation.
 
 See the [v3 reference measurements](framework-benchmarks/evidence/v3-reference/README.md)
 for both rounds, the two-round means, and offline reproduction. The
@@ -188,7 +193,7 @@ tar -xzf framework-benchmarks/evidence/v3-reference/offline-evidence.tar.gz -C "
 python3 framework-benchmarks/scripts/colocated-suite.py report "$evidence/offline-evidence/suite.json"
 ```
 
-The reporter writes `report.html` and `featured.svg` beside the manifest.
+The reporter writes `report.html` and the per-round chart `featured.svg` beside the manifest. Completed two-round suites also produce `means.svg`.
 It supports current v2 and v3 manifests. For archived datasets, use the
 [original v2 evidence notes](framework-benchmarks/evidence/v2-reference/README.md)
 and the `benchmark-v1` tag for v1 regeneration.

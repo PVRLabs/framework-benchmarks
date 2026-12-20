@@ -625,7 +625,7 @@ def featured_panel_geometry(candidate_count, rounds):
     return row_pitch, panel_height
 
 
-def featured_svg(suite):
+def featured_svg(suite, *, means=False):
     """Render a completed measurement suite using the same validated rows as HTML."""
     settings = suite['protocol']
     if suite['status'] != 'completed' or settings['id'].endswith('-preparation'):
@@ -667,14 +667,28 @@ def featured_svg(suite):
         subtitle_size = 21
     subtitle = f'{os_name} · 1 vCPU · 512 MiB · PostgreSQL {postgres} · {runtime}'
     subtitle += f' · {rate} RPS sustained'
+    if means:
+        groups = [[run for run in runs if run['id'] == key] for key in keys]
+        if rounds != 2 or any(sorted(r['round'] for r in group) != [1, 2] for group in groups):
+            return None
+        runs = []
+        for key, group in zip(keys, groups):
+            phases = {'startup': {}, 'sustained': {}}
+            for _, phase, metric, _ in metrics:
+                phases[phase][metric] = sum(r['phases'][phase][metric] for r in group) / 2
+            runs.append(dict(id=key, phases=phases))
+        rounds = 1
     colors = ('#176b76', '#6844a5')
     row_pitch, panel_height = featured_panel_geometry(len(keys), rounds)
+    if means:
+        panel_height += 8
     extra_height = panel_height - 254
     parts = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 {760 + 2 * extra_height}" '
              'role="img" aria-labelledby="title desc">',
              '<title id="title">Framework Benchmarks</title>',
              '<desc id="desc">Readiness, application RSS, latency and guest memory headroom '
-             'for each recorded run. Lower is better for readiness time, application RSS and latency. '
+             + ('averaged over two rounds. ' if means else 'for each recorded run. ')
+             + 'Lower is better for readiness time, application RSS and latency. '
              'Higher is better for guest memory headroom.</desc>',
              f'<rect width="1200" height="{760 + 2 * extra_height}" fill="#f0f5fa"/>',
              '<g font-family="Arial, Helvetica, sans-serif" fill="#12283e">',
@@ -682,9 +696,10 @@ def featured_svg(suite):
              '<text x="128" y="58" font-size="39" font-weight="700">Framework Benchmarks</text>',
              f'<text x="128" y="94" font-size="{subtitle_size}"{subtitle_fit}>{escape(subtitle)}</text>']
     for index in range(rounds):
+        label = "Two-round mean" if means else f"Round {index+1}"
         x = 36 + index * 145
         parts.append(f'<rect x="{x}" y="114" width="20" height="20" fill="{colors[index]}"/>'
-                     f'<text x="{x+30}" y="131" font-size="20">Round {index+1}</text>')
+                     f'<text x="{x+30}" y="131" font-size="20">{label}</text>')
     for index, (title, phase, metric, direction) in enumerate(metrics):
         x, y = 36 + index % 2 * 574, 152 + index // 2 * (panel_height + 16)
         parts.append(f'<rect x="{x}" y="{y}" width="554" height="{panel_height}" rx="12" fill="white"/>'
@@ -698,7 +713,7 @@ def featured_svg(suite):
             for run in (run for run in runs if run['id'] == key):
                 value = run['phases'][phase][metric]
                 order = run.get('round', 1) - 1
-                bar_y = top + order * 20
+                bar_y = top + (8 if means else order * 20)
                 width = 229 * value / scale
                 parts.append(f'<rect x="{x+238}" y="{bar_y}" width="{width:.2f}" height="14" '
                              f'fill="{colors[order]}"/>'
@@ -768,6 +783,12 @@ def regenerate(path, refresh=False):
         featured.unlink(missing_ok=True)
     else:
         featured.write_text(svg, encoding='utf-8')
+    mean_path = path.parent/'means.svg'
+    mean_svg = featured_svg(suite, means=True)
+    if mean_svg is None:
+        mean_path.unlink(missing_ok=True)
+    else:
+        mean_path.write_text(mean_svg, encoding='utf-8')
     return suite
 
 

@@ -12,6 +12,15 @@ PostgreSQL 18.7 with TLS disabled. See the
 [reference results and evidence](../framework-benchmarks/evidence/v3-reference/README.md)
 and [protocol](../framework-benchmarks/protocol-v3.md).
 
+All seven applications exposed metrics without periodic scraping.
+
+![Two-round averages for the December 19–20 reference](../framework-benchmarks/evidence/v3-reference/means.svg)
+
+## Historical reference — v3, December 14–15
+
+The [previous seven-stack reference](../framework-benchmarks/evidence/v3-reference-20261214/README.md)
+preserves the earlier versions, chart, measurements and offline archive.
+
 ## Historical reference — v2
 
 The [v2 reference](../framework-benchmarks/evidence/v2-reference/README.md)

@@ -20,6 +20,12 @@ class FeaturedTest(unittest.TestCase):
             for round_number in (1, 2) for key in suite.LABELS
         ]
         data = dict(status='completed', protocol=suite.protocol(version='v3'), candidates=runs)
+        means = suite.featured_svg(data, means=True)
+        ElementTree.fromstring(means)
+        self.assertIn('Two-round mean', means)
+        for value in ('2.50', '143.50', '12.50', '161.50'):
+            self.assertEqual(means.count(f'>{value}</text>'), len(suite.LABELS))
+        self.assertIsNone(suite.featured_svg(dict(data, candidates=runs[:-1]), means=True))
         svg = suite.featured_svg(data)
         self.assertEqual(svg, suite.featured_svg(data))
         document = ElementTree.fromstring(svg)

@@ -10,92 +10,92 @@
 <rect x="181" y="114" width="20" height="20" fill="#6844a5"/><text x="211" y="131" font-size="20">Round 2</text>
 <rect x="36" y="152" width="554" height="386" rx="12" fill="white"/><text x="56" y="186" font-size="24" font-weight="700">App readiness (s)</text><text x="570" y="186" font-size="18" text-anchor="end">lower is better</text>
 <text x="56" y="226" font-size="20">Jex + Jdbi</text>
-<rect x="274" y="204" width="94.79" height="14" fill="#176b76"/><text x="375.79" y="217" font-size="18">4.39</text>
-<rect x="274" y="224" width="91.61" height="14" fill="#6844a5"/><text x="372.61" y="237" font-size="18">4.24</text>
+<rect x="274" y="204" width="99.97" height="14" fill="#176b76"/><text x="380.97" y="217" font-size="18">4.44</text>
+<rect x="274" y="224" width="100.93" height="14" fill="#6844a5"/><text x="381.93" y="237" font-size="18">4.48</text>
 <text x="56" y="274" font-size="20">Quarkus + Jdbi</text>
-<rect x="274" y="252" width="113.59" height="14" fill="#176b76"/><text x="394.59" y="265" font-size="18">5.26</text>
-<rect x="274" y="272" width="113.73" height="14" fill="#6844a5"/><text x="394.73" y="285" font-size="18">5.27</text>
+<rect x="274" y="252" width="129.34" height="14" fill="#176b76"/><text x="410.34" y="265" font-size="18">5.75</text>
+<rect x="274" y="272" width="133.80" height="14" fill="#6844a5"/><text x="414.80" y="285" font-size="18">5.94</text>
 <text x="56" y="322" font-size="20">Spring Boot + JDBC</text>
-<rect x="274" y="300" width="229.00" height="14" fill="#176b76"/><text x="510.00" y="313" font-size="18">10.61</text>
-<rect x="274" y="320" width="223.07" height="14" fill="#6844a5"/><text x="504.07" y="333" font-size="18">10.34</text>
+<rect x="274" y="300" width="220.76" height="14" fill="#176b76"/><text x="501.76" y="313" font-size="18">9.81</text>
+<rect x="274" y="320" width="229.00" height="14" fill="#6844a5"/><text x="510.00" y="333" font-size="18">10.17</text>
 <text x="56" y="370" font-size="20">Micronaut Data JDBC</text>
-<rect x="274" y="348" width="133.09" height="14" fill="#176b76"/><text x="414.09" y="361" font-size="18">6.17</text>
-<rect x="274" y="368" width="145.26" height="14" fill="#6844a5"/><text x="426.26" y="381" font-size="18">6.73</text>
+<rect x="274" y="348" width="164.79" height="14" fill="#176b76"/><text x="445.79" y="361" font-size="18">7.32</text>
+<rect x="274" y="368" width="168.06" height="14" fill="#6844a5"/><text x="449.06" y="381" font-size="18">7.47</text>
 <text x="56" y="418" font-size="20">Helidon Data JDBC</text>
-<rect x="274" y="396" width="93.21" height="14" fill="#176b76"/><text x="374.21" y="409" font-size="18">4.32</text>
-<rect x="274" y="416" width="97.33" height="14" fill="#6844a5"/><text x="378.33" y="429" font-size="18">4.51</text>
+<rect x="274" y="396" width="114.95" height="14" fill="#176b76"/><text x="395.95" y="409" font-size="18">5.11</text>
+<rect x="274" y="416" width="109.11" height="14" fill="#6844a5"/><text x="390.11" y="429" font-size="18">4.85</text>
 <text x="56" y="466" font-size="20">Go net/http</text>
-<rect x="274" y="444" width="8.18" height="14" fill="#176b76"/><text x="289.18" y="457" font-size="18">0.38</text>
-<rect x="274" y="464" width="10.51" height="14" fill="#6844a5"/><text x="291.51" y="477" font-size="18">0.49</text>
+<rect x="274" y="444" width="10.60" height="14" fill="#176b76"/><text x="291.60" y="457" font-size="18">0.47</text>
+<rect x="274" y="464" width="10.59" height="14" fill="#6844a5"/><text x="291.59" y="477" font-size="18">0.47</text>
 <text x="56" y="514" font-size="20">Rust Axum + SQLx</text>
-<rect x="274" y="492" width="7.87" height="14" fill="#176b76"/><text x="288.87" y="505" font-size="18">0.36</text>
-<rect x="274" y="512" width="7.75" height="14" fill="#6844a5"/><text x="288.75" y="525" font-size="18">0.36</text>
+<rect x="274" y="492" width="8.02" height="14" fill="#176b76"/><text x="289.02" y="505" font-size="18">0.36</text>
+<rect x="274" y="512" width="8.43" height="14" fill="#6844a5"/><text x="289.43" y="525" font-size="18">0.37</text>
 <rect x="610" y="152" width="554" height="386" rx="12" fill="white"/><text x="630" y="186" font-size="24" font-weight="700">Sampled peak app RSS (MiB)</text><text x="1144" y="186" font-size="18" text-anchor="end">lower is better</text>
 <text x="630" y="226" font-size="20">Jex + Jdbi</text>
-<rect x="848" y="204" width="146.11" height="14" fill="#176b76"/><text x="1001.11" y="217" font-size="18">149.45</text>
-<rect x="848" y="224" width="148.32" height="14" fill="#6844a5"/><text x="1003.32" y="237" font-size="18">151.71</text>
+<rect x="848" y="204" width="157.18" height="14" fill="#176b76"/><text x="1012.18" y="217" font-size="18">155.40</text>
+<rect x="848" y="224" width="148.34" height="14" fill="#6844a5"/><text x="1003.34" y="237" font-size="18">146.66</text>
 <text x="630" y="274" font-size="20">Quarkus + Jdbi</text>
-<rect x="848" y="252" width="200.00" height="14" fill="#176b76"/><text x="1055.00" y="265" font-size="18">204.58</text>
-<rect x="848" y="272" width="193.24" height="14" fill="#6844a5"/><text x="1048.24" y="285" font-size="18">197.66</text>
+<rect x="848" y="252" width="216.06" height="14" fill="#176b76"/><text x="1071.06" y="265" font-size="18">213.61</text>
+<rect x="848" y="272" width="211.74" height="14" fill="#6844a5"/><text x="1066.74" y="285" font-size="18">209.34</text>
 <text x="630" y="322" font-size="20">Spring Boot + JDBC</text>
-<rect x="848" y="300" width="229.00" height="14" fill="#176b76"/><text x="1084.00" y="313" font-size="18">234.24</text>
-<rect x="848" y="320" width="221.66" height="14" fill="#6844a5"/><text x="1076.66" y="333" font-size="18">226.73</text>
+<rect x="848" y="300" width="218.37" height="14" fill="#176b76"/><text x="1073.37" y="313" font-size="18">215.89</text>
+<rect x="848" y="320" width="220.45" height="14" fill="#6844a5"/><text x="1075.45" y="333" font-size="18">217.95</text>
 <text x="630" y="370" font-size="20">Micronaut Data JDBC</text>
-<rect x="848" y="348" width="212.56" height="14" fill="#176b76"/><text x="1067.56" y="361" font-size="18">217.42</text>
-<rect x="848" y="368" width="213.80" height="14" fill="#6844a5"/><text x="1068.80" y="381" font-size="18">218.70</text>
+<rect x="848" y="348" width="225.61" height="14" fill="#176b76"/><text x="1080.61" y="361" font-size="18">223.05</text>
+<rect x="848" y="368" width="229.00" height="14" fill="#6844a5"/><text x="1084.00" y="381" font-size="18">226.40</text>
 <text x="630" y="418" font-size="20">Helidon Data JDBC</text>
-<rect x="848" y="396" width="159.43" height="14" fill="#176b76"/><text x="1014.43" y="409" font-size="18">163.08</text>
-<rect x="848" y="416" width="147.14" height="14" fill="#6844a5"/><text x="1002.14" y="429" font-size="18">150.51</text>
+<rect x="848" y="396" width="174.84" height="14" fill="#176b76"/><text x="1029.84" y="409" font-size="18">172.86</text>
+<rect x="848" y="416" width="184.89" height="14" fill="#6844a5"/><text x="1039.89" y="429" font-size="18">182.80</text>
 <text x="630" y="466" font-size="20">Go net/http</text>
-<rect x="848" y="444" width="15.61" height="14" fill="#176b76"/><text x="870.61" y="457" font-size="18">15.96</text>
-<rect x="848" y="464" width="15.73" height="14" fill="#6844a5"/><text x="870.73" y="477" font-size="18">16.09</text>
+<rect x="848" y="444" width="16.33" height="14" fill="#176b76"/><text x="871.33" y="457" font-size="18">16.14</text>
+<rect x="848" y="464" width="16.02" height="14" fill="#6844a5"/><text x="871.02" y="477" font-size="18">15.84</text>
 <text x="630" y="514" font-size="20">Rust Axum + SQLx</text>
-<rect x="848" y="492" width="6.26" height="14" fill="#176b76"/><text x="861.26" y="505" font-size="18">6.41</text>
-<rect x="848" y="512" width="6.32" height="14" fill="#6844a5"/><text x="861.32" y="525" font-size="18">6.46</text>
+<rect x="848" y="492" width="6.58" height="14" fill="#176b76"/><text x="861.58" y="505" font-size="18">6.51</text>
+<rect x="848" y="512" width="6.54" height="14" fill="#6844a5"/><text x="861.54" y="525" font-size="18">6.46</text>
 <rect x="36" y="554" width="554" height="386" rx="12" fill="white"/><text x="56" y="588" font-size="24" font-weight="700">Sustained p99 latency (ms)</text><text x="570" y="588" font-size="18" text-anchor="end">lower is better</text>
 <text x="56" y="628" font-size="20">Jex + Jdbi</text>
-<rect x="274" y="606" width="208.31" height="14" fill="#176b76"/><text x="489.31" y="619" font-size="18">8.85</text>
-<rect x="274" y="626" width="190.95" height="14" fill="#6844a5"/><text x="471.95" y="639" font-size="18">8.11</text>
+<rect x="274" y="606" width="200.41" height="14" fill="#176b76"/><text x="481.41" y="619" font-size="18">8.36</text>
+<rect x="274" y="626" width="204.78" height="14" fill="#6844a5"/><text x="485.78" y="639" font-size="18">8.54</text>
 <text x="56" y="676" font-size="20">Quarkus + Jdbi</text>
-<rect x="274" y="654" width="195.00" height="14" fill="#176b76"/><text x="476.00" y="667" font-size="18">8.28</text>
-<rect x="274" y="674" width="209.57" height="14" fill="#6844a5"/><text x="490.57" y="687" font-size="18">8.90</text>
+<rect x="274" y="654" width="204.21" height="14" fill="#176b76"/><text x="485.21" y="667" font-size="18">8.52</text>
+<rect x="274" y="674" width="215.50" height="14" fill="#6844a5"/><text x="496.50" y="687" font-size="18">8.99</text>
 <text x="56" y="724" font-size="20">Spring Boot + JDBC</text>
-<rect x="274" y="702" width="229.00" height="14" fill="#176b76"/><text x="510.00" y="715" font-size="18">9.73</text>
-<rect x="274" y="722" width="225.26" height="14" fill="#6844a5"/><text x="506.26" y="735" font-size="18">9.57</text>
+<rect x="274" y="702" width="226.16" height="14" fill="#176b76"/><text x="507.16" y="715" font-size="18">9.43</text>
+<rect x="274" y="722" width="217.23" height="14" fill="#6844a5"/><text x="498.23" y="735" font-size="18">9.06</text>
 <text x="56" y="772" font-size="20">Micronaut Data JDBC</text>
-<rect x="274" y="750" width="198.67" height="14" fill="#176b76"/><text x="479.67" y="763" font-size="18">8.44</text>
-<rect x="274" y="770" width="209.39" height="14" fill="#6844a5"/><text x="490.39" y="783" font-size="18">8.90</text>
+<rect x="274" y="750" width="210.63" height="14" fill="#176b76"/><text x="491.63" y="763" font-size="18">8.79</text>
+<rect x="274" y="770" width="229.00" height="14" fill="#6844a5"/><text x="510.00" y="783" font-size="18">9.55</text>
 <text x="56" y="820" font-size="20">Helidon Data JDBC</text>
-<rect x="274" y="798" width="181.85" height="14" fill="#176b76"/><text x="462.85" y="811" font-size="18">7.73</text>
-<rect x="274" y="818" width="191.64" height="14" fill="#6844a5"/><text x="472.64" y="831" font-size="18">8.14</text>
+<rect x="274" y="798" width="208.77" height="14" fill="#176b76"/><text x="489.77" y="811" font-size="18">8.71</text>
+<rect x="274" y="818" width="189.35" height="14" fill="#6844a5"/><text x="470.35" y="831" font-size="18">7.90</text>
 <text x="56" y="868" font-size="20">Go net/http</text>
-<rect x="274" y="846" width="177.90" height="14" fill="#176b76"/><text x="458.90" y="859" font-size="18">7.56</text>
-<rect x="274" y="866" width="179.36" height="14" fill="#6844a5"/><text x="460.36" y="879" font-size="18">7.62</text>
+<rect x="274" y="846" width="177.58" height="14" fill="#176b76"/><text x="458.58" y="859" font-size="18">7.41</text>
+<rect x="274" y="866" width="182.81" height="14" fill="#6844a5"/><text x="463.81" y="879" font-size="18">7.63</text>
 <text x="56" y="916" font-size="20">Rust Axum + SQLx</text>
-<rect x="274" y="894" width="169.44" height="14" fill="#176b76"/><text x="450.44" y="907" font-size="18">7.20</text>
-<rect x="274" y="914" width="167.08" height="14" fill="#6844a5"/><text x="448.08" y="927" font-size="18">7.10</text>
+<rect x="274" y="894" width="165.60" height="14" fill="#176b76"/><text x="446.60" y="907" font-size="18">6.91</text>
+<rect x="274" y="914" width="168.64" height="14" fill="#6844a5"/><text x="449.64" y="927" font-size="18">7.03</text>
 <rect x="610" y="554" width="554" height="386" rx="12" fill="white"/><text x="630" y="588" font-size="24" font-weight="700">Min guest MemAvailable (MiB)</text><text x="1144" y="588" font-size="18" text-anchor="end">higher is better</text>
 <text x="630" y="628" font-size="20">Jex + Jdbi</text>
-<rect x="848" y="606" width="141.30" height="14" fill="#176b76"/><text x="996.30" y="619" font-size="18">194.30</text>
-<rect x="848" y="626" width="137.95" height="14" fill="#6844a5"/><text x="992.95" y="639" font-size="18">189.69</text>
+<rect x="848" y="606" width="136.83" height="14" fill="#176b76"/><text x="991.83" y="619" font-size="18">187.41</text>
+<rect x="848" y="626" width="131.62" height="14" fill="#6844a5"/><text x="986.62" y="639" font-size="18">180.27</text>
 <text x="630" y="676" font-size="20">Quarkus + Jdbi</text>
-<rect x="848" y="654" width="102.02" height="14" fill="#176b76"/><text x="957.02" y="667" font-size="18">140.29</text>
-<rect x="848" y="674" width="107.45" height="14" fill="#6844a5"/><text x="962.45" y="687" font-size="18">147.75</text>
+<rect x="848" y="654" width="90.57" height="14" fill="#176b76"/><text x="945.57" y="667" font-size="18">124.04</text>
+<rect x="848" y="674" width="90.60" height="14" fill="#6844a5"/><text x="945.60" y="687" font-size="18">124.09</text>
 <text x="630" y="724" font-size="20">Spring Boot + JDBC</text>
-<rect x="848" y="702" width="72.69" height="14" fill="#176b76"/><text x="927.69" y="715" font-size="18">99.96</text>
-<rect x="848" y="722" width="72.11" height="14" fill="#6844a5"/><text x="927.11" y="735" font-size="18">99.16</text>
+<rect x="848" y="702" width="90.80" height="14" fill="#176b76"/><text x="945.80" y="715" font-size="18">124.36</text>
+<rect x="848" y="722" width="83.16" height="14" fill="#6844a5"/><text x="938.16" y="735" font-size="18">113.91</text>
 <text x="630" y="772" font-size="20">Micronaut Data JDBC</text>
-<rect x="848" y="750" width="94.07" height="14" fill="#176b76"/><text x="949.07" y="763" font-size="18">129.35</text>
-<rect x="848" y="770" width="91.64" height="14" fill="#6844a5"/><text x="946.64" y="783" font-size="18">126.00</text>
+<rect x="848" y="750" width="84.92" height="14" fill="#176b76"/><text x="939.92" y="763" font-size="18">116.30</text>
+<rect x="848" y="770" width="78.11" height="14" fill="#6844a5"/><text x="933.11" y="783" font-size="18">106.98</text>
 <text x="630" y="820" font-size="20">Helidon Data JDBC</text>
-<rect x="848" y="798" width="123.89" height="14" fill="#176b76"/><text x="978.89" y="811" font-size="18">170.36</text>
-<rect x="848" y="818" width="140.43" height="14" fill="#6844a5"/><text x="995.43" y="831" font-size="18">193.10</text>
+<rect x="848" y="798" width="123.17" height="14" fill="#176b76"/><text x="978.17" y="811" font-size="18">168.70</text>
+<rect x="848" y="818" width="110.20" height="14" fill="#6844a5"/><text x="965.20" y="831" font-size="18">150.93</text>
 <text x="630" y="868" font-size="20">Go net/http</text>
-<rect x="848" y="846" width="226.42" height="14" fill="#176b76"/><text x="1081.42" y="859" font-size="18">311.34</text>
-<rect x="848" y="866" width="229.00" height="14" fill="#6844a5"/><text x="1084.00" y="879" font-size="18">314.88</text>
+<rect x="848" y="846" width="227.17" height="14" fill="#176b76"/><text x="1082.17" y="859" font-size="18">311.14</text>
+<rect x="848" y="866" width="225.63" height="14" fill="#6844a5"/><text x="1080.63" y="879" font-size="18">309.04</text>
 <text x="630" y="916" font-size="20">Rust Axum + SQLx</text>
-<rect x="848" y="894" width="225.75" height="14" fill="#176b76"/><text x="1080.75" y="907" font-size="18">310.42</text>
-<rect x="848" y="914" width="226.84" height="14" fill="#6844a5"/><text x="1081.84" y="927" font-size="18">311.91</text>
+<rect x="848" y="894" width="229.00" height="14" fill="#176b76"/><text x="1084.00" y="907" font-size="18">313.65</text>
+<rect x="848" y="914" width="225.95" height="14" fill="#6844a5"/><text x="1080.95" y="927" font-size="18">309.48</text>
 <text x="36" y="974" font-size="19" textLength="780.46" lengthAdjust="spacingAndGlyphs">Memory uses sampled peaks and minima. p99 includes client scheduling and SSH transport.</text>
 <text x="36" y="1002" font-size="19">Complete application stacks. Jex and Quarkus use CoilBase for structure and persistence integration.</text>
 <a href="https://github.com/PVRLabs/framework-benchmarks">

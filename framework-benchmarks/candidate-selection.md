@@ -70,8 +70,8 @@ Separate operational experiments may evaluate the following:
 - Remaining system headroom with the application, PostgreSQL, and StatLite
   running on the same VPS.
 
-Controlled performance runs exclude monitoring to minimize measurement
-variability. Operational experiments run outside the benchmark workload,
+The current reference keeps application metrics enabled and excludes
+StatLite and periodic scraping. Operational experiments run outside the benchmark workload,
 runner, CI, and correctness contract. Published benchmark results establish
 performance under the documented benchmark conditions. StatLite compatibility
 and overhead require separate evidence.
