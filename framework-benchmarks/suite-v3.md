@@ -1,5 +1,11 @@
 # Protocol v3 suite
 
+Use `--protocol v3` for the [v3.1 release](evidence/v3-reference/README.md).
+Its measured applications are at `824505e`. To reproduce the [v3.0 release](evidence/v3-reference-20261214/README.md),
+use its original application revision `f08154d`. Both releases use HotSpot
+27+35-2325 with G1, `-Xms16m` and `-Xmx80m` for Java and four PostgreSQL
+connections per application.
+
 The maintained suite covers Jex, Spring Boot, Quarkus, Micronaut, Helidon, Go and Rust in that order. Supply a bundle for each candidate to run the full reference. Supply fewer bundles for a focused experiment. The suite uses the same protocol and canonical order for any selection.
 
 Use an x86-64 Linux host with Maven, HotSpot 27+35-2325, Go 1.27.5 and Rust 1.100.1. Prepare the Debian 13 QEMU/KVM guest with the shared storage helper and the [existing guest setup](suite-v2.md). Use `setup-vm.sh --protocol-v3` for a fresh guest, or run `prepare-postgres.sh --protocol-v3` as root for the disposable existing PostgreSQL 18 cluster and stop it afterward. The historical v2 provisioning command is `setup-vm.sh --protocol-v2`.

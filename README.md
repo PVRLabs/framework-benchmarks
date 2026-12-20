@@ -45,7 +45,14 @@ The candidates share the PostgreSQL schema, correctness contract, and public
 synthetic replay. See the [v3 suite guide](framework-benchmarks/suite-v3.md)
 and the [v2 suite guide](framework-benchmarks/suite-v2.md) for historical reproduction.
 
-## Featured benchmark — v3
+## Featured benchmark — v3.1
+
+The v3.1 reference incorporates community feedback on [observability parity (#5)](https://github.com/PVRLabs/framework-benchmarks/issues/5)
+and [Spring Boot configuration (#6)](https://github.com/PVRLabs/framework-benchmarks/issues/6).
+All seven stacks now expose application metrics. We removed unused dependencies
+from the Spring Boot distribution and simplified request handling and quote polling.
+Both v3.0 and v3.1 use [protocol v3](framework-benchmarks/protocol-v3.md)
+with the same hardware, JVM settings, workload, resource limits and measurement method.
 
 All seven stacks passed two rounds on a Debian 13 QEMU/KVM guest with one vCPU,
 512 MiB allocated RAM and zero swap. Each shared the guest with PostgreSQL 18.7
@@ -54,9 +61,10 @@ using password-authenticated TCP loopback with TLS disabled. Java used HotSpot
 259,000 scheduled requests with zero workload errors, timeouts, unsent requests
 or OOM kills.
 
-All seven implementations expose application metrics. Instrumentation stayed enabled during measurement. We verified endpoints during preparation and ran neither StatLite nor periodic scrapes during the timed phases.
+We verified metrics endpoints during preparation and kept instrumentation enabled
+throughout measurement. No StatLite process or periodic scraping ran during timed phases.
 
-![Protocol v3 two-round averages for seven stacks. Panels show readiness, peak application RSS, sustained p99 and minimum guest MemAvailable.](framework-benchmarks/evidence/v3-reference/means.svg)
+![Reference v3.1 two-round averages for seven stacks. Panels show readiness, peak application RSS, sustained p99 and minimum guest MemAvailable.](framework-benchmarks/evidence/v3-reference/means.svg)
 
 Go and Rust averaged under half a second to readiness and under 17 MiB of
 sampled peak app RSS. The five Java stacks averaged 4.46–9.99 seconds
@@ -64,10 +72,14 @@ and 151.03–224.72 MiB. Across all stacks, two-round mean sustained p99
 ranged from 6.97 to 9.25 ms. Readiness includes database initialization and
 first quote, and latency includes client scheduling and SSH transport.
 
-Compared with the [previous v3 reference](framework-benchmarks/evidence/v3-reference-20261214/README.md),
-Spring Boot’s mean sampled peak RSS fell 5.9%, from 230.49 to 216.92 MiB. Dependency cleanup, version updates and application changes occurred together, so the comparison cannot isolate the effect of cleanup or instrumentation.
+Compared with [v3.0](framework-benchmarks/evidence/v3-reference-20261214/README.md),
+**Spring Boot’s mean peak RSS fell 5.9%**, from 230.49 to 216.92 MiB.
+Jex had the lowest Java peak RSS with CoilBase monitoring enabled.
+Its mean peak stayed close to v3.0 (150.58 to 151.03 MiB), as did p99
+(8.48 to 8.45 ms). Application, dependency and instrumentation changes
+shipped together, so the comparison cannot isolate their individual costs.
 
-See the [v3 reference measurements](framework-benchmarks/evidence/v3-reference/README.md)
+See the [v3.1 reference measurements](framework-benchmarks/evidence/v3-reference/README.md)
 for both rounds, the two-round means, and offline reproduction. The
 [v2 reference](framework-benchmarks/evidence/v2-reference/README.md) remains
 available with its original stack versions and measurement method.
@@ -185,7 +197,7 @@ for custom comparisons.
 
 ### Regenerate the reference report
 
-Extract the curated v3 evidence and run the current offline reporter.
+Extract the curated v3.1 evidence and run the current offline reporter.
 
 ```bash
 evidence=$(mktemp -d)

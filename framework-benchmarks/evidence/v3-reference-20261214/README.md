@@ -1,4 +1,6 @@
-# Protocol v3 reference measurements
+# Historical reference v3.0
+
+This release used protocol v3. The [v3.1 reference](../v3-reference/README.md) retains the same measurement method and updates the applications and instrumentation.
 
 All seven Market Replay Portfolio stacks passed both rounds on December 14–15, 2026 UTC. Each of the 14 sustained windows completed all 18,500 requests at 100 RPS. The suite recorded 259,000 successful sustained requests, 175,000 warm-up requests and 2,100 light-load requests with zero workload errors, timeouts, or unsent requests. All runs recorded normal cleanup and zero guest OOM kills.
 
@@ -6,7 +8,7 @@ The Debian 13 QEMU/KVM guest ran on an AMD Ryzen 7 4700U Linux host with one vCP
 
 ![Protocol v3 reference results for seven stacks across two rounds](featured.svg)
 
-## Two-round means
+## v3.0 two-round means
 
 | Stack | Readiness (s) | p95 (ms) | p99 (ms) | Peak app RSS (MiB) | Min guest available (MiB) | Guest CPU non-idle (%) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -22,7 +24,7 @@ These are arithmetic means of per-run metrics. Latency percentiles use successfu
 
 Rust and Go averaged under half a second to readiness and under 17 MiB of peak app RSS. The five Java stacks averaged 4.32–10.47 s and 150.58–230.49 MiB. The p99 means spanned 7.15–9.65 ms across all seven stacks, and guest CPU non-idle spanned 30.45–38.36%. Spring Boot had the smallest guest memory margin, reaching 99.16 MiB available in round 2.
 
-## Per-round results
+## v3.0 per-round results
 
 | Round | Stack | Readiness (s) | p95 (ms) | p99 (ms) | Peak app RSS (MiB) | Min guest available (MiB) | Guest CPU non-idle (%) |
 | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |

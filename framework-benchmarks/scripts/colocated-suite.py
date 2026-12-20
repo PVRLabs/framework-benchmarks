@@ -442,6 +442,14 @@ def chart(candidates, phase, key, title):
     return f'<figure><figcaption>{escape(title)}</figcaption>'+''.join(svg)+'</svg></figure>'
 
 
+def report_title(suite):
+    """Only curated references carry a release label, independent of protocol."""
+    release = suite.get('reference_release', '')
+    if re.fullmatch(r'v[0-9]+[.][0-9]+', release):
+        return f'Framework Benchmarks · {release}'
+    return 'Framework Benchmarks'
+
+
 def render(suite, root):
     candidates = suite['candidates']
     esc = escape
@@ -456,14 +464,14 @@ def render(suite, root):
     limitation = ''
     parts = [f"""<!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{esc(suite['id'])} · Framework Benchmarks</title>
+<title>{esc(suite['id'])} · {report_title(suite)}</title>
 <style>
 body {{font: 16px system-ui,sans-serif; color:#162739; background:#f7f9fc; max-width:75rem; margin:2rem auto; padding:0 1rem}}
 table {{border-collapse:collapse; width:100%; background:white}} th,td {{padding:.5rem; text-align:left; border:1px solid #c9d5df; vertical-align:top}}
 pre {{white-space:pre-wrap; overflow-wrap:anywhere}} a {{color:#135b94}} figure {{margin:1rem 0; max-width:43rem}}
 figcaption {{font-weight:600}} svg {{width:100%; fill:#162739; background:white}} rect {{fill:#26728e}}
 </style>
-<body><h1>Framework Benchmarks · {esc(suite['id'])}</h1>
+<body><h1>{report_title(suite)} · {esc(suite['id'])}</h1>
 <p>{esc(suite['created_utc'])} · {esc(suite['status'])} · {esc(suite['host'])} / {esc(suite['vm'])}</p>
 <p>{introduction} Latency runs from scheduled
 client slot to response completion, including dispatch, queueing and SSH transport.
@@ -685,7 +693,7 @@ def featured_svg(suite, *, means=False):
     extra_height = panel_height - 254
     parts = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 {760 + 2 * extra_height}" '
              'role="img" aria-labelledby="title desc">',
-             '<title id="title">Framework Benchmarks</title>',
+             f'<title id="title">{report_title(suite)}</title>',
              '<desc id="desc">Readiness, application RSS, latency and guest memory headroom '
              + ('averaged over two rounds. ' if means else 'for each recorded run. ')
              + 'Lower is better for readiness time, application RSS and latency. '
@@ -693,7 +701,7 @@ def featured_svg(suite, *, means=False):
              f'<rect width="1200" height="{760 + 2 * extra_height}" fill="#f0f5fa"/>',
              '<g font-family="Arial, Helvetica, sans-serif" fill="#12283e">',
              benchmark_logo_svg(36, 24),
-             '<text x="128" y="58" font-size="39" font-weight="700">Framework Benchmarks</text>',
+             f'<text x="128" y="58" font-size="39" font-weight="700">{report_title(suite)}</text>',
              f'<text x="128" y="94" font-size="{subtitle_size}"{subtitle_fit}>{escape(subtitle)}</text>']
     for index in range(rounds):
         label = "Two-round mean" if means else f"Round {index+1}"

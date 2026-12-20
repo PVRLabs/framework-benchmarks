@@ -15,7 +15,7 @@ the GitHub Actions workflow and local setup remain practical to maintain.
 ## What belongs on main
 
 Keep the core methodology, workload, correctness contract, workflow, and
-maintained set of comparable applications on `main`. The v3 reference covers
+maintained set of comparable applications on `main`. The v3.1 reference covers
 the seven candidates in the [v3 suite](suite-v3.md). Integrate a new reference
 on a dedicated branch from `main` for review. Keep accepted measurements tied
 to the protocol and revisions that produced them. A material protocol change

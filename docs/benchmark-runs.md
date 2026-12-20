@@ -4,7 +4,7 @@ This page collects reference results, historical comparisons and community
 experiments. Hardware, workloads, and configuration determine which results
 can be compared directly.
 
-## Current reference — v3
+## Current reference — v3.1
 
 Seven stacks completed 14 runs at 100 RPS with 259,000 successful sustained
 requests. The Debian 13 guest had one vCPU, 512 MiB RAM, zero swap and colocated
@@ -12,11 +12,12 @@ PostgreSQL 18.7 with TLS disabled. See the
 [reference results and evidence](../framework-benchmarks/evidence/v3-reference/README.md)
 and [protocol](../framework-benchmarks/protocol-v3.md).
 
-All seven applications exposed metrics without periodic scraping.
+All seven applications exposed metrics without periodic scraping. Both v3.1 and
+v3.0 use the same protocol v3 workload, host and VM settings.
 
 ![Two-round averages for the December 19–20 reference](../framework-benchmarks/evidence/v3-reference/means.svg)
 
-## Historical reference — v3, December 14–15
+## Historical reference — v3.0, December 14–15
 
 The [previous seven-stack reference](../framework-benchmarks/evidence/v3-reference-20261214/README.md)
 preserves the earlier versions, chart, measurements and offline archive.
@@ -62,7 +63,7 @@ each at 100 RPS with zero errors, timeouts, or unsent requests.
 
 The two-round mean sampled peak app RSS was **6.2 MiB** for Rust, **15.9 MiB**
 for Go, **157.6 MiB** for Jex, and **226.9 MiB** for Spring Boot. Sustained p99
-ranged from 7.08–7.09 ms for Rust to 9.38–9.53 ms for Spring Boot. This four-stack experiment preceded the seven-stack v3 reference.
+ranged from 7.08–7.09 ms for Rust to 9.38–9.53 ms for Spring Boot. This four-stack experiment preceded the seven-stack v3.0 reference.
 [Issue #3](https://github.com/PVRLabs/framework-benchmarks/issues/3) tracks the reference integration.
 
 [Exact experiment revision](https://github.com/PVRLabs/framework-benchmarks/tree/468699a7c7b22fe11d6296c39ada017f83ee84aa) ·

@@ -20,6 +20,11 @@ class FeaturedTest(unittest.TestCase):
             for round_number in (1, 2) for key in suite.LABELS
         ]
         data = dict(status='completed', protocol=suite.protocol(version='v3'), candidates=runs)
+        reference = dict(data, reference_release='v3.1')
+        for means_only in (False, True):
+            self.assertIn('Framework Benchmarks · v3.1', suite.featured_svg(reference, means=means_only))
+        self.assertNotIn('v3.1', suite.featured_svg(data))
+        self.assertEqual(reference['protocol']['id'], 'v3')
         means = suite.featured_svg(data, means=True)
         ElementTree.fromstring(means)
         self.assertIn('Two-round mean', means)
