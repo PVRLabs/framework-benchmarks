@@ -58,6 +58,7 @@ public final class PortfolioApplication {
 
     private static Router routes(Vertx vertx, Pool pool, PortfolioService portfolios, QuoteRepository quotes) {
         var router = Router.router(vertx);
+        Monitoring.install(router);
         router.get("/healthz").handler(ctx -> health(ctx, pool.query("SELECT 1").execute().map(true)));
         router.get("/readyz").handler(ctx -> health(ctx, pool.query("""
                 SELECT EXISTS (SELECT 1 FROM portfolio_seed WHERE id=1)

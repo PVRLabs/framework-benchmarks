@@ -17,9 +17,10 @@
     <maven.install.skip>true</maven.install.skip>
   </properties>
   <dependencies>
-    <dependency><groupId>io.vertx</groupId><artifactId>vertx-web</artifactId><version>5.2.4</version></dependency>
-    <dependency><groupId>io.vertx</groupId><artifactId>vertx-pg-client</artifactId><version>5.2.4</version></dependency>
+    <dependency><groupId>io.vertx</groupId><artifactId>vertx-web</artifactId><version>5.2.5</version></dependency>
+    <dependency><groupId>io.vertx</groupId><artifactId>vertx-pg-client</artifactId><version>5.2.5</version></dependency>
     <dependency><groupId>com.fasterxml.jackson.datatype</groupId><artifactId>jackson-datatype-jsr310</artifactId><version>2.21.8</version></dependency>
+    <dependency><groupId>io.micrometer</groupId><artifactId>micrometer-registry-prometheus</artifactId><version>1.18.1</version></dependency>
   </dependencies>
   <build>
     <finalName>portfolio-vertx</finalName>

@@ -107,6 +107,7 @@ def main():
     candidate.add_argument('--jex', action='store_true', help='verify Avaje Jex + CoilBase')
     candidate.add_argument('--quarkus', action='store_true', help='verify the Quarkus REST + CoilBase package')
     candidate.add_argument('--micronaut', action='store_true', help='verify Micronaut HTTP + Data JDBC')
+    candidate.add_argument('--vertx', action='store_true', help='verify Vert.x Web + reactive PostgreSQL')
     candidate.add_argument('--helidon', action='store_true', help='verify Helidon WebServer + Data JDBC')
     candidate.add_argument('--go-binary', type=Path, help='verify Go net/http + pgxpool')
     candidate.add_argument('--rust-binary', type=Path, help='verify Rust Axum + SQLx')
@@ -120,7 +121,7 @@ def main():
     db_port = args.db_port if args.db_port is not None else (5432 if args.local else 15432)
     binary = args.go_binary or args.rust_binary
     language = 'Go' if args.go_binary else 'Rust'
-    health_path = args.health_path or ('/healthz' if args.jex or args.helidon or binary else '/actuator/health')
+    health_path = args.health_path or ('/healthz' if args.jex or args.helidon or args.vertx or binary else '/actuator/health')
     args.output.mkdir(parents=True, exist_ok=False)
     jar = ROOT/'market-replay-portfolio/app/target/market-replay-portfolio-0.1.0-SNAPSHOT.jar'
     if args.quarkus:
@@ -129,6 +130,8 @@ def main():
         jar = ROOT/'framework-benchmarks/jex-coilbase/target/portfolio-jex-coilbase.jar'
     if args.micronaut:
         jar = ROOT/'framework-benchmarks/micronaut-data-jdbc/target/distribution/portfolio-micronaut-data-jdbc.jar'
+    if args.vertx:
+        jar = ROOT/'framework-benchmarks/vertx/target/distribution/portfolio-vertx.jar'
     if args.helidon:
         jar = ROOT/'framework-benchmarks/helidon-data-jdbc/target/distribution/portfolio-helidon-data-jdbc.jar'
     artifact = binary.resolve() if binary else jar
@@ -152,7 +155,8 @@ def main():
         'placement':'host JVM, fixture and PostgreSQL' if args.local else
                     'host JVM and fixture; PostgreSQL in existing VM',
         'target':'rust-axum' if args.rust_binary else 'go-net-http' if args.go_binary else 'jex-coilbase' if args.jex else 'quarkus-coilbase' if args.quarkus else
-                 'micronaut-data-jdbc' if args.micronaut else 'helidon-data-jdbc' if args.helidon else 'spring-jdbc',
+                 'micronaut-data-jdbc' if args.micronaut else 'helidon-data-jdbc' if args.helidon else
+                 'vertx' if args.vertx else 'spring-jdbc',
         'health_path':health_path,
         'launches':[], 'checks':[]}
     if binary:
@@ -203,7 +207,7 @@ def main():
                 (args.output/'java.txt').write_text(subprocess.run(
                     ['java','-version'],capture_output=True,text=True,check=True).stderr)
                 summary['jar_sha256'] = hashlib.sha256(jar.read_bytes()).hexdigest()
-            if args.quarkus or args.jex or args.micronaut or args.helidon:
+            if args.quarkus or args.jex or args.micronaut or args.helidon or args.vertx:
                 summary['package_sha256'] = {str(p.relative_to(jar.parent)):hashlib.sha256(p.read_bytes()).hexdigest()
                     for p in sorted(jar.parent.rglob('*')) if p.is_file()}
             summary['started_at_utc'] = time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime())
@@ -219,7 +223,7 @@ def main():
             request(base,'/users/1/portfolio',expected=503)
             assert db.sql('SELECT count(*) FROM quote_samples;') == '0'
             summary['metrics'] = metrics_check(base, summary['target'], args.output)
-            metrics_source = 'StatLite-compatible metrics' if summary['metrics']['target_type'] else 'Helidon native metrics'
+            metrics_source = 'StatLite-compatible metrics' if summary['metrics']['target_type'] else summary['target'] + ' native metrics'
             passed(metrics_source + ' report successful, 404 and 503 traffic with duration and runtime signals')
             passed('fresh seed and readiness DOWN without prices')
             stop(app)

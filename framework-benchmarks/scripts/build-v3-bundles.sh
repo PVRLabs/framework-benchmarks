@@ -18,7 +18,7 @@ for candidate do
             mv "$bundle/"{market-replay-portfolio-0.1.0-SNAPSHOT,application}.jar
             cp "$app/target/dependencies.txt" "$bundle/"
             ;;
-        jex-coilbase|quarkus-coilbase|micronaut-data-jdbc|helidon-data-jdbc)
+        jex-coilbase|quarkus-coilbase|micronaut-data-jdbc|helidon-data-jdbc|vertx)
             app="$framework/$candidate"
             mvn -B -f "$app/pom.xml" clean package dependency:tree -DoutputFile=target/dependencies.txt
             case "$candidate" in

@@ -27,7 +27,10 @@ class SuiteTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Invalid candidate selection'):
             suite.suite_stacks(selection=['go-net-http', 'go-net-http'])
         with self.assertRaisesRegex(ValueError, 'Invalid candidate selection'):
-            suite.suite_stacks(selection=['vertx'])
+            suite.suite_stacks(selection=['unknown'])
+        self.assertEqual(tuple(suite.suite_stacks(selection=[
+            'vertx', 'spring-boot', 'helidon-data-jdbc', 'jex-coilbase'])),
+            ('jex-coilbase', 'spring-boot', 'helidon-data-jdbc', 'vertx'))
 
     def test_offline_v3_revalidates_transport_evidence(self):
         key = 'helidon-data-jdbc'

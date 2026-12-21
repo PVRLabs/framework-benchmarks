@@ -29,6 +29,7 @@ for candidate do
         jex-coilbase) args+=(--jex) ;;
         quarkus-coilbase) args+=(--quarkus) ;;
         micronaut-data-jdbc) args+=(--micronaut) ;;
+        vertx) args+=(--vertx) ;;
         helidon-data-jdbc) args+=(--helidon) ;;
         go-net-http) args+=(--go-binary "$bundles/$candidate/fb-go-http") ;;
         rust-axum) args+=(--rust-binary "$bundles/$candidate/fb-rust-axum") ;;

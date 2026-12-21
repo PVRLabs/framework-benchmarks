@@ -38,6 +38,7 @@ REFERENCE_STACKS = {
     'quarkus-coilbase': STACKS['quarkus-coilbase'],
     'micronaut-data-jdbc': FOUR_CANDIDATE_STACKS['micronaut-data-jdbc'],
     'helidon-data-jdbc': 'Helidon WebServer + Data JDBC',
+    'vertx': 'Vert.x Web + reactive PostgreSQL',
     'go-net-http': GO_COMPARISON_STACKS['go-net-http'],
     'rust-axum': RUST_COMPARISON_STACKS['rust-axum'],
 }
@@ -61,7 +62,7 @@ PUBLIC_FIXTURE_SHA256 = 'c0aa93e19e0dead195427852c7743a5b31949e2bacc0ea1da41f929
 STACK_JARS = re.compile(r'^(?:.*\.)?(?:avaje-jex|avaje-http-api|coilbase-core|coilbase-jex|'
                         r'HikariCP|postgresql|quarkus-rest|agroal-pool|spring-boot|'
                         r'spring-jdbc|tomcat-embed-core|micronaut-http-server-netty|micronaut-data-jdbc|micronaut-jdbc-hikari|'
-                        r'helidon-webserver|helidon-data-jdbc|jdbi3-core)-[0-9].*\.jar$')
+                        r'vertx-web|vertx-pg-client|micrometer-registry-prometheus|helidon-webserver|helidon-data-jdbc|jdbi3-core)-[0-9].*\.jar$')
 POSTGRES = dict(max_connections='10', superuser_reserved_connections='1', jit='off',
                 max_parallel_workers_per_gather='0', max_parallel_workers='0',
                 shared_buffers='2048 8kB', work_mem='1024 kB',
@@ -98,6 +99,7 @@ LABELS = {
     'spring-boot': 'Spring Boot + JDBC',
     'micronaut-data-jdbc': 'Micronaut Data JDBC',
     'helidon-data-jdbc': 'Helidon Data JDBC',
+    'vertx': 'Vert.x',
     'go-net-http': 'Go net/http',
     'rust-axum': 'Rust Axum + SQLx',
 }

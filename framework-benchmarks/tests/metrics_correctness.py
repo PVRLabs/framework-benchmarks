@@ -11,6 +11,7 @@ from postgres_correctness import eventually
 
 
 NATIVE = {
+    "vertx": ("vertx", "/metrics", None, "/healthz"),
     "spring-jdbc": ("spring", "/actuator/prometheus", "/actuator", "/actuator/health"),
     "quarkus-coilbase": ("quarkus", "/q/metrics", "/q/metrics", "/q/health"),
     "micronaut-data-jdbc": ("micronaut", "/prometheus", "/prometheus", "/health"),
@@ -84,6 +85,7 @@ def prometheus(body, target_type):
                          "process_cpu_usage", "process_start_time_seconds")
     dimensions = {
         "helidon": {method_tag, status_tag},
+        "vertx": {"method", "status", "uri"},
         "spring": {"method", "status", "uri"},
         "quarkus": {"method", "status", "outcome"},
         "micronaut": {"method", "status", "uri", "exception"},

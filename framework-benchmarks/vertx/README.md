@@ -1,10 +1,10 @@
 # Vert.x portfolio application
 
-The Market Replay Portfolio uses Vert.x Web and the native reactive PostgreSQL client from [Vert.x 5.2.4](https://vertx.io/docs/vertx-core/java/). It shares the reference schema, seed formula, fixture, HTTP routes, domain records and validation rules. Jackson serializes the same decimal quantities and ISO-8601 timestamps as the Helidon candidate.
+The Market Replay Portfolio uses Vert.x Web and the native reactive PostgreSQL client from [Vert.x 5.2.5](https://vertx.io/docs/vertx-core/java/). It shares the reference schema, seed formula, fixture, HTTP routes, domain records and validation rules. Jackson serializes the same decimal quantities and ISO-8601 timestamps as the Helidon candidate.
 
 ## Build and verify
 
-Use the benchmark JDK from the [v2 suite guide](../suite-v2.md). Keep the application JAR and its sibling `lib/` directory together.
+Use the benchmark JDK from the [v2 suite guide](../suite-v3.md). Keep the application JAR and its sibling `lib/` directory together.
 
 ```sh
 mvn -B -f framework-benchmarks/vertx/pom.xml clean package
@@ -39,6 +39,19 @@ python3 framework-benchmarks/scripts/verify-postgres.py --vertx \
 | `MARKET_POLL_INTERVAL_MS` | `60000` |
 | `MARKET_POLL_INITIAL_DELAY_MS` | `0` |
 
-Use the standard [v2 bundle procedure](../suite-v2.md) with `target/distribution/` for Vert.x. The suite's opt-in `--vertx-comparison` roster expects bundles named `spring-boot`, `jex-coilbase`, `helidon-data-jdbc` and `vertx`. The single-candidate runner accepts `--candidate vertx` for a short exploratory run.
+## Protocol v3
 
-The [exploratory evidence](../evidence/vertx-exploration/README.md) records the Jex comparison with CoilBase 0.1.0.
+Use the [v3 suite guide](../suite-v3.md) with the selection
+`jex-coilbase spring-boot helidon-data-jdbc vertx`. The build helper stages the
+distribution and dependency inventory. Run the shared verifier before measurement.
+
+Micrometer exposes Prometheus text on `/metrics`. A Vert.x Web handler times
+requests through response completion, tagging the HTTP method, response status
+and route template. Unmatched requests use a bounded fallback label. Scrapes
+run on a worker and bypass request timing. Runtime binders expose JVM memory,
+uptime, process start and CPU. The verifier checks runtime gauges and HTTP
+count and duration changes for 200, 404 and 503 responses. Keep instrumentation
+enabled and leave metrics unscraped during measured traffic.
+
+The [December 13 exploration](../evidence/vertx-exploration/README.md) used
+Vert.x 5.2.4 without monitoring and CoilBase 0.1.0.

@@ -42,12 +42,12 @@ class FeaturedTest(unittest.TestCase):
         panels = [r for r in document.findall('.//svg:rect', namespace) if r.get('width') == '554']
         self.assertEqual(len(panels), 4)
         bars = [r for r in document.findall('.//svg:rect', namespace) if r.get('height') == '14']
-        self.assertEqual(len(bars), 4 * 7 * 2)
-        for panel, start in zip(panels, range(0, len(bars), 14)):
+        self.assertEqual(len(bars), 4 * len(runs))
+        for panel, start in zip(panels, range(0, len(bars), len(runs))):
             with self.subTest(panel=panel.attrib):
                 top = int(panel.attrib['y'])
                 bottom = top + int(panel.attrib['height'])
-                for bar in bars[start:start+14]:
+                for bar in bars[start:start+len(runs)]:
                     self.assertGreaterEqual(int(bar.attrib['y']), top)
                     self.assertLess(int(bar.attrib['y']) + int(bar.attrib['height']), bottom)
         for upper, lower in zip(panels[:2], panels[2:]):
