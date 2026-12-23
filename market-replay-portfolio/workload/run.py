@@ -89,16 +89,28 @@ def run(config):
                           quantity=quantity if body is not None else None), request))
 
     def worker():
+        persistent = config.get("keep_alive", False)
+        client = http.client.HTTPSConnection if parsed_url.scheme == "https" else http.client.HTTPConnection
+        connection = client(parsed_url.hostname, parsed_url.port, timeout=config["timeout_seconds"])
         opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
         while True:
             job = jobs.get()
             if job is None:
+                connection.close()
                 return
             row, request, due, dispatched = job
             began = time.monotonic()
             outcome, status = 'failed', 'transport_error'
             try:
-                with opener.open(request, timeout=config['timeout_seconds']) as response:
+                if persistent:
+                    reuse = connection.sock is not None
+                    connection.request(request.method, request.selector, request.data, dict(request.header_items()))
+                    row["connection"] = "reused" if reuse else "created"
+                    response = connection.getresponse()
+                else:
+                    response = opener.open(request, timeout=config['timeout_seconds'])
+                    row["connection"] = "created"
+                with response:
                     response.read()
                     status = str(response.status)
                     expected = '204' if row['operation'] == 'edit' else '200'
@@ -108,6 +120,7 @@ def run(config):
                 status = str(error.code)
                 error.close()
             except (OSError, http.client.HTTPException, ValueError) as error:
+                connection.close()  # Never replay an ambiguous write.
                 reason = getattr(error, 'reason', error)
                 if isinstance(reason, TimeoutError):
                     outcome, status = 'timeout', 'timeout'
@@ -165,6 +178,7 @@ def run(config):
     duration = config['duration_seconds']
     elapsed = max(duration, max((row['completed_seconds'] for row in sent), default=0))
     return dict(
+        connections=dict(Counter(row["connection"] for row in sent if "connection" in row)),
         config=config, **aggregate, offered=slots,
         dropped_client_capacity=aggregate['statuses'].get('queue_full', 0),
         elapsed_including_drain_seconds=elapsed,

@@ -8,11 +8,14 @@ from run import percentiles, run
 
 
 @contextlib.contextmanager
-def endpoint(delay):
+def endpoint(delay, version="HTTP/1.0"):
     class Handler(http.server.BaseHTTPRequestHandler):
+        protocol_version = version
+
         def do_GET(self):
             time.sleep(delay)
             self.send_response(200)
+            self.send_header("Content-Length", "0")
             self.end_headers()
 
         def do_PUT(self):
@@ -41,6 +44,14 @@ def config(url, **overrides):
 
 
 class WorkloadTest(unittest.TestCase):
+    def test_worker_connection_lifetime(self):
+        for version, created in [("HTTP/1.1", 1), ("HTTP/1.0", 3)]:
+            with endpoint(0, version) as url:
+                result = run(config(url, concurrency=1, keep_alive=True))
+            self.assertEqual(result["successful"], 3)
+            self.assertEqual(result["connections"]["created"], created)
+            self.assertEqual(result["connections"].get("reused", 0), 3 - created)
+
     def test_percentiles(self):
         self.assertIsNone(percentiles([]))
         self.assertEqual(percentiles(reversed(range(1, 101))), {'p50': 50, 'p95': 95, 'p99': 99})
