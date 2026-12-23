@@ -29,6 +29,7 @@ public final class PortfolioApplication {
         var connect = PgConnectOptions.fromUri(url.startsWith("jdbc:") ? url.substring(5) : url)
                 .setUser(env("MARKET_DB_USER", "fb_baseline"))
                 .setPassword(env("MARKET_DB_PASSWORD", "fb_baseline"))
+                .setCachePreparedStatements(true)
                 .setPipeliningLimit(1);
         int port = Integer.parseInt(env("SERVER_PORT", "8080"));
         int users = Integer.parseInt(env("PORTFOLIO_SEED_USERS", "1000"));
