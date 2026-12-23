@@ -177,8 +177,10 @@ def run(config):
         peak = max(peak, inflight)
     duration = config['duration_seconds']
     elapsed = max(duration, max((row['completed_seconds'] for row in sent), default=0))
+    connections = Counter(row["connection"] for row in sent if "connection" in row)
     return dict(
-        connections=dict(Counter(row["connection"] for row in sent if "connection" in row)),
+        connections=dict(connections),
+        reuse_ratio=connections["reused"] / len(sent) if sent else 0,
         config=config, **aggregate, offered=slots,
         dropped_client_capacity=aggregate['statuses'].get('queue_full', 0),
         elapsed_including_drain_seconds=elapsed,

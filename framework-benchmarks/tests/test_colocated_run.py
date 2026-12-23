@@ -60,11 +60,12 @@ class HostCleanupTest(unittest.TestCase):
             row = dict(slot=slot, scheduled_seconds=due, operation='portfolio', outcome=outcome,
                        status='queue_full' if outcome == 'unsent' else '200', dispatch_lag_ms=0)
             if outcome != 'unsent':
-                row.update(started_seconds=due, completed_seconds=due+.01,
+                row.update(connection="created", started_seconds=due, completed_seconds=due+.01,
                            queue_wait_ms=0, http_ms=10, end_to_end_ms=10)
             rows.append(row)
         aggregate = driver.summarize(rows)
-        return dict(config=config, observations=rows, offered=5, **aggregate,
+        return dict(connections={"created": aggregate["submitted"]}, reuse_ratio=0,
+                    config=config, observations=rows, offered=5, **aggregate,
                     operations={op: driver.summarize(rows if op == 'portfolio' else [])
                                 for op in config['operations']},
                     elapsed_including_drain_seconds=1, offered_requests_per_second=5,
@@ -74,6 +75,27 @@ class HostCleanupTest(unittest.TestCase):
                     successful_requests_per_second_in_window=aggregate['successful'],
                     dropped_client_capacity=aggregate['unsent'], peak_in_flight=1,
                     generator_saturated=bool(aggregate['unsent']))
+
+    def test_connection_evidence(self):
+        config = dict(rate=5, duration_seconds=1, operations={'portfolio': 1},
+                      concurrency=1, keep_alive=True)
+        data = self.load_evidence(config)
+        with self.assertRaisesRegex(ValueError, 'no connections reused'):
+            runner.validate_load(data, config, 1)
+        for row in data['observations'][1:]:
+            row['connection'] = 'reused'
+        data.update(connections={'created': 1, 'reused': 4}, reuse_ratio=.8)
+        runner.validate_load(data, config, 1)
+        config['keep_alive'] = False
+        with self.assertRaisesRegex(ValueError, 'fresh mode'):
+            runner.validate_load(data, config, 1)
+        config['keep_alive'] = True
+        data['reuse_ratio'] = .5
+        with self.assertRaisesRegex(ValueError, 'ratio'):
+            runner.validate_load(data, config, 1)
+        data['connections']['created'] = 2
+        with self.assertRaisesRegex(ValueError, 'connection counts'):
+            runner.validate_load(data, config, 1)
 
     def test_driver_evidence_validation_and_failure_status(self):
         for case, expected in [('valid', 'completed'), ('counts', 'incomplete'),

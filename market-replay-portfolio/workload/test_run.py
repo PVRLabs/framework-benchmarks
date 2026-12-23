@@ -8,11 +8,13 @@ from run import percentiles, run
 
 
 @contextlib.contextmanager
-def endpoint(delay, version="HTTP/1.0"):
+def endpoint(delay, version="HTTP/1.0", disconnect=None):
     class Handler(http.server.BaseHTTPRequestHandler):
         protocol_version = version
 
         def do_GET(self):
+            if disconnect and disconnect(self):
+                return
             time.sleep(delay)
             self.send_response(200)
             self.send_header("Content-Length", "0")
@@ -20,6 +22,8 @@ def endpoint(delay, version="HTTP/1.0"):
 
         def do_PUT(self):
             self.rfile.read(int(self.headers['Content-Length']))
+            if disconnect and disconnect(self):
+                return
             self.send_response(204)
             self.end_headers()
 
@@ -51,6 +55,28 @@ class WorkloadTest(unittest.TestCase):
             self.assertEqual(result["successful"], 3)
             self.assertEqual(result["connections"]["created"], created)
             self.assertEqual(result["connections"].get("reused", 0), 3 - created)
+
+    def test_disconnect_after_request_body(self):
+        for operation in ('portfolio', 'edit'):
+            seen = []
+
+            def disconnect(handler):
+                seen.append((handler.client_address, handler.path))
+                if len(seen) == 2:
+                    # Drop a reused socket after receiving the request, before replying.
+                    handler.close_connection = True
+                    return True
+                return False
+
+            with self.subTest(operation=operation), endpoint(0, 'HTTP/1.1', disconnect) as url:
+                result = run(config(url, concurrency=1, keep_alive=True, operations={operation: 1}))
+                rows = result['observations']
+                self.assertEqual([r['outcome'] for r in rows], ['success', 'failed', 'success'])
+                self.assertEqual([path for _, path in seen], [r['path'] for r in rows])
+                self.assertEqual(seen[0][0], seen[1][0])
+                self.assertNotEqual(seen[1][0], seen[2][0])
+                self.assertEqual(result['connections'], {'created': 2, 'reused': 1})
+                self.assertAlmostEqual(result['reuse_ratio'], 1 / 3)
 
     def test_percentiles(self):
         self.assertIsNone(percentiles([]))
