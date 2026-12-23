@@ -75,7 +75,7 @@ MAX_SAMPLE_GAP_SECONDS = 3
 def protocol(preparation=False, *, config=None, version='v2'):
     values = benchmark_config.STANDARD if config is None else config
     protocol_id = version if values == benchmark_config.STANDARD else f'{version}-custom'
-    postgres = {**POSTGRES, 'ssl': 'off'} if version == 'v3' else POSTGRES
+    postgres = {**POSTGRES, 'ssl': 'off'} if version in ('v3', 'v4') else POSTGRES
     return dict(id=protocol_id + ('-preparation' if preparation else ''),
                 jvm=list(values['jvm']), java_executable=values['java_executable'],
                 guest='QEMU/KVM, 1 vCPU, 512 MiB allocated, zero swap',
@@ -240,6 +240,8 @@ def inspect_candidate(root, candidate, settings):
         if 'timeout_seconds' in settings:
             expected['timeout_seconds'] = settings['timeout_seconds']
         check(all(config[key] == value for key, value in expected.items()), 'Suite workload mismatch')
+        if settings['id'].split('-')[0] == 'v4':
+            check(config.get('keep_alive') is True, 'v4 requires HTTP keep-alive')
         data = read_json(run/f'{name}.json')
         runner.validate_load(data, config, status['wall_seconds'])
         result = dict(offered=data['offered'], completed=data['completed'], successful=data['successful'],
@@ -279,7 +281,7 @@ def inspect_candidate(root, candidate, settings):
     runtime = {}
     compatible = False
     try:
-        if settings['id'].split('-')[0] == 'v3':
+        if settings['id'].split('-')[0] in ('v3', 'v4'):
             transport = read_json(guest/'postgres-v3.json')
             check(isinstance(transport, dict) and
                   transport.get('package') == '18.7-1.pgdg13+5' and
@@ -748,7 +750,7 @@ def regenerate(path, refresh=False):
     entries = suite['candidates']
     settings = suite.get('protocol', {})
     protocol_id = settings.get('id', '')
-    check(protocol_id.removesuffix('-preparation') in ('v2', 'v2-custom', 'v3', 'v3-custom'),
+    check(protocol_id.removesuffix('-preparation') in ('v2', 'v2-custom', 'v3', 'v3-custom', 'v4', 'v4-custom'),
           'Historical results require the benchmark-v1 tagged implementation')
     version = protocol_id.split('-')[0]
     config = benchmark_config.validate({key: settings[key] for key in benchmark_config.STANDARD
@@ -867,8 +869,10 @@ def run_suite(output, bundles, vm, guest_root, preparation=False, config_path=No
                     '--duration-seconds', str(settings['sustained_seconds']),
                     '--rate', str(settings['sustained_rate']), '--workers', str(settings['workers'])]
             args.append('--require-debian-13')
-            if version == 'v3':
+            if version in ('v3', 'v4'):
                 args.append('--require-postgres-v3')
+            if version == 'v4':
+                args.append('--keep-alive')
             if preparation:
                 args.append('--preparation')
             candidate['execution'] = 'running'
@@ -914,7 +918,7 @@ def main():
     run.add_argument('--config', type=Path, help='JSON configuration for a custom experiment')
     run.add_argument('--fail-fast', action='store_true', help='Stop after the first unsuccessful candidate')
     run.add_argument('--preparation', action='store_true')
-    run.add_argument('--protocol', choices=('v2', 'v3'), default='v3',
+    run.add_argument('--protocol', choices=('v2', 'v3', 'v4'), default='v3',
                      help='Measurement protocol. v3 requires PostgreSQL ssl=off')
     comparison = run.add_mutually_exclusive_group()
     comparison.add_argument('--go-comparison', action='store_true', help='Compare Go with Jex, Quarkus and Spring Boot')

@@ -120,6 +120,33 @@ def validate_load(evidence, config, wall_seconds):
             require(due <= start <= end <= wall_seconds, f'invalid HTTP interval at slot {slot}')
             latest = max(latest, end)
     counts(evidence, rows)
+    # Archived v3 configurations predate connection accounting.
+    if 'keep_alive' in config:
+        sent = evidence['submitted']
+        created = reused = 0
+        for row in rows:
+            mode = row.get('connection')
+            if row['outcome'] == 'unsent':
+                require(mode is None, 'unsent request used a connection')
+            elif mode == 'created':
+                created += 1
+            elif mode == 'reused':
+                reused += 1
+            else:
+                require(mode is None and row['outcome'] in ('failed', 'timeout'),
+                        'missing or invalid connection observation')
+        totals = evidence['connections']
+        require(isinstance(totals, dict) and set(totals) <= {'created', 'reused'}
+                and all(type(n) is int for n in totals.values())
+                and totals.get('created', 0) == created and totals.get('reused', 0) == reused,
+                'connection counts disagree with observations')
+        ratio = evidence['reuse_ratio']
+        require(number(ratio) and math.isclose(ratio, reused / sent if sent else 0),
+                'incorrect connection reuse ratio')
+        if config['keep_alive']:
+            require(not reused or created, 'reuse without an initial connection')
+        else:
+            require(not reused, 'unexpected connection reuse in fresh mode')
     latencies = sorted(row['end_to_end_ms'] for row in rows if row['outcome'] == 'success')
     if latencies:
         for percentile in (50, 95, 99):
@@ -155,11 +182,11 @@ def host_activity():
             if Path('/proc', name).exists()}
 
 
-def run_load(output, seconds, rate=5, workers=8, name='load'):
+def run_load(output, seconds, rate=5, workers=8, name='load', *, keep_alive=False):
     driver = ROOT/WORKLOAD
     config_path = output/f'{name}-config.json'
     config = json.loads(driver.with_name('default.json').read_text())
-    config.update(base_url='http://127.0.0.1:18080', rate=rate, duration_seconds=seconds,
+    config.update(keep_alive=keep_alive, base_url='http://127.0.0.1:18080', rate=rate, duration_seconds=seconds,
                   concurrency=workers, pending_capacity=32)
     config_path.write_text(json.dumps(config, indent=2)+'\n')
     result_path = output/f'{name}.json'
@@ -197,7 +224,7 @@ def run_load(output, seconds, rate=5, workers=8, name='load'):
         (output/f'{name}-status.json').write_text(json.dumps(status, indent=2)+'\n')
 
 
-def run_load_guest(command, output, seconds, rate, workers, warmup, log, suite_light=None):
+def run_load_guest(command, output, seconds, rate, workers, warmup, log, suite_light=None, *, keep_alive=False):
     with sp.Popen(command, stdin=sp.PIPE, stdout=log, stderr=sp.STDOUT, text=True) as guest:
         try:
             def wait_for(marker, timeout):
@@ -209,16 +236,16 @@ def run_load_guest(command, output, seconds, rate, workers, warmup, log, suite_l
 
             wait_for('LIGHT_READY', 150)
             if suite_light:
-                run_load(output, suite_light, 5, workers, 'light')
+                run_load(output, suite_light, 5, workers, 'light', keep_alive=keep_alive)
                 guest.stdin.write('LIGHT_DONE\n')
                 guest.stdin.flush()
                 wait_for('SUSTAINED_READY', 10)
             if warmup:
-                run_load(output, warmup, rate, workers, 'warmup')
+                run_load(output, warmup, rate, workers, 'warmup', keep_alive=keep_alive)
                 guest.stdin.write('WARMUP_DONE\n')
                 guest.stdin.flush()
                 wait_for('MEASUREMENT_READY', 10)
-            run_load(output, seconds, rate, workers)
+            run_load(output, seconds, rate, workers, keep_alive=keep_alive)
             guest.stdin.write('LIGHT_DONE\n')
             guest.stdin.flush()
             code = guest.wait(timeout=45)
@@ -245,6 +272,8 @@ def main(argv=None, *, jvm_config=STANDARD):
     load.add_argument('--duration-seconds', type=int)
     p.add_argument('--rate', type=int, default=20)
     p.add_argument('--warmup-seconds', type=int, default=0)
+    p.add_argument('--keep-alive', action='store_true',
+                   help='reuse HTTP connections per worker (default: fresh per request)')
     p.add_argument('--workers', type=int, default=8)
     p.add_argument('--suite-light-seconds', type=int, choices=range(1, 61), metavar='1..60')
     p.add_argument('--require-postgres-v3', action='store_true')
@@ -329,7 +358,7 @@ def main(argv=None, *, jvm_config=STANDARD):
         with (a.output/'runner.log').open('w') as f:
             if seconds:
                 run_load_guest(command, a.output, seconds, rate, a.workers, a.warmup_seconds, f,
-                               a.suite_light_seconds)
+                               a.suite_light_seconds, keep_alive=a.keep_alive)
             else:
                 call(*command,stdout=f,stderr=sp.STDOUT)
     except BaseException as e:
