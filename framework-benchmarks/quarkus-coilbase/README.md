@@ -43,7 +43,7 @@ application endpoint rather than a Spring Actuator dependency. Business errors
 use problem JSON with equivalent status and meaning; diagnostic wording differs.
 
 Reuse the existing prepared PostgreSQL 18 database and shared VM tunnel described
-in [reproduction guide](../../README.md#postgresql-correctness), then run:
+in [reproduction guide](../suite.md#postgresql-correctness), then run:
 
 ```sh
 python3 framework-benchmarks/scripts/verify-postgres.py --quarkus \

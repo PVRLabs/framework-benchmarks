@@ -19,7 +19,7 @@ and database health at `/healthz`.
 The [two-round comparison](../evidence/helidon-comparison/README.md) reports
 the five candidates' measured results and limitations.
 
-Run the [shared verifier](../../README.md#postgresql-correctness) with
+Run the [shared verifier](../suite.md#postgresql-correctness) with
 `verify-postgres.py --helidon` against the disposable PostgreSQL database.
 Follow the [v2 suite guide](../suite-v2.md) to assemble and deploy bundles.
 Copy this candidate's distribution contents, `colocated-guest.py`, and

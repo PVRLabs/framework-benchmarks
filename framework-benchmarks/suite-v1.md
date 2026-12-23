@@ -15,7 +15,7 @@ candidates run sequentially on one Linux QEMU/KVM Debian 13 guest with one vCPU,
 
 ## Prepare on the Linux host
 
-Use the [VM setup and correctness instructions](../README.md#vm-setup). Build
+Use the [VM setup and correctness instructions](suite.md#vm-setup). Build
 all four packages fresh on Linux and run the shared PostgreSQL verifier for each.
 Confirm that the exact PostgreSQL package and JDK are installed:
 

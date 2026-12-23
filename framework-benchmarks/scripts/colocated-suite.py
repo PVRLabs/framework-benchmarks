@@ -68,7 +68,6 @@ POSTGRES = dict(max_connections='10', superuser_reserved_connections='1', jit='o
                 maintenance_work_mem='16384 kB', io_method='worker', fsync='on',
                 autovacuum='on', wal_level='replica')
 PHASES = ('startup', 'idle', 'light', 'warmup', 'sustained')
-ROSTER_ERROR = 'Expected exactly one bundle or manifest entry for each of: ' + ', '.join(STACKS)
 MAX_SAMPLE_GAP_SECONDS = 3
 
 
@@ -925,8 +924,8 @@ def main():
     run.add_argument('--config', type=Path, help='JSON configuration for a custom experiment')
     run.add_argument('--fail-fast', action='store_true', help='Stop after the first unsuccessful candidate')
     run.add_argument('--preparation', action='store_true')
-    run.add_argument('--protocol', choices=('v2', 'v3', 'v4'), default='v3',
-                     help='Measurement protocol. v3 and v4 require PostgreSQL ssl=off')
+    run.add_argument('--protocol', choices=('v2', 'v3', 'v4'), default='v4',
+                     help='Measurement protocol (default: %(default)s). v3 and v4 require PostgreSQL ssl=off')
     comparison = run.add_mutually_exclusive_group()
     comparison.add_argument('--go-comparison', action='store_true', help='Compare Go with Jex, Quarkus and Spring Boot')
     comparison.add_argument('--rust-comparison', action='store_true', help='Compare Rust, Go, Jex and Spring Boot')

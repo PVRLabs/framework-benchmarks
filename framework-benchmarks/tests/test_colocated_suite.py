@@ -60,6 +60,23 @@ class SuiteTest(unittest.TestCase):
             self.assertNotIn('transport evidence', failures)
             self.assertIn('host.txt', failures)
 
+    def test_cli_defaults_to_promoted_protocol_and_preserves_v3(self):
+        for flags, version in [([], 'v4'), (['--protocol', 'v3'], 'v3')]:
+            for preparation in (True, False):
+                with self.subTest(version=version, preparation=preparation), tempfile.TemporaryDirectory() as temp:
+                    output = Path(temp)/'run'
+                    args = ['suite', 'run', *flags, '--output', str(output), '--bundle', 'spring-boot=/spring']
+                    if preparation:
+                        args.append('--preparation')
+                    with patch.object(sys, 'argv', args), patch.object(suite.platform, 'system', return_value='Linux'), \
+                         patch.object(suite, 'verify_guest_storage'), patch.object(suite.runner, 'main', return_value=True) as run:
+                        suite.main()
+                    manifest = suite.read_json(output/'suite.json')
+                    self.assertEqual(manifest['protocol']['id'], version + ('-preparation' if preparation else ''))
+                    self.assertEqual(run.call_count, 1 if preparation else 2)
+                    for call in run.call_args_list:
+                        self.assertEqual('--keep-alive' in call.args[0], version == 'v4')
+
     def test_explicit_v2_preparation_uses_historical_roster_and_rounds(self):
         roster = ('jex-coilbase', 'quarkus-coilbase', 'spring-boot', 'micronaut-data-jdbc')
         with tempfile.TemporaryDirectory() as temp:

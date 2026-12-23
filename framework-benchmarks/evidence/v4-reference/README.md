@@ -65,7 +65,7 @@ Each sustained window used eight workers. Six candidates opened eight connection
 
 - [Per-run metrics](measurements.csv) include connection reuse, PostgreSQL PSS and dispatch p99.
 - [Offline evidence](offline-evidence.tar.gz) contains the suite manifest, phase observations, sampled memory, GC logs, runtime configuration and bundle inventories needed to regenerate the report. It omits incidental host logs and redacts machine identifiers, private staging paths and launch credentials.
-- The measured source snapshot was based on `4c9c142` plus the recorded integration changes; its files match commit `a0adb31`. The [suite guide](../../suite-v3.md) describes setup and reproduction.
+- The measured source snapshot was based on `4c9c142` plus the recorded integration changes; its files match commit `a0adb31`. The [suite guide](../../suite.md) describes setup and reproduction.
 
 From the repository root, regenerate the report and both charts:
 

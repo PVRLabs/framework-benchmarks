@@ -1,4 +1,4 @@
-name: Protocol v3 Benchmark
+name: Reference Benchmark
 
 on:
   workflow_dispatch:
@@ -21,7 +21,7 @@ jobs:
     timeout-minutes: 150
     env:
       BENCHMARK_VM: fb-debian-v1
-      BENCHMARK_BUNDLES: /var/tmp/fb-v3-ci
+      BENCHMARK_BUNDLES: /var/tmp/fb-reference-ci
       BENCHMARK_CANDIDATES: ${{ inputs.candidates }}
       GOTOOLCHAIN: go1.27.5
       RUSTUP_TOOLCHAIN: 1.100.1
@@ -90,25 +90,20 @@ jobs:
           read -r -a candidates <<< "$BENCHMARK_CANDIDATES"
           bash framework-benchmarks/scripts/verify-v3-candidates.sh "$BENCHMARK_VM" "$RUNNER_TEMP/bundles" \
             "$BENCHMARK_OUTPUT/correctness" "${candidates[@]}"
-      - name: Run shortened preparation suite
+      - name: Run reference suite
+        env:
+          MEASURE: ${{ inputs.measure }}
         run: |
           read -r -a candidates <<< "$BENCHMARK_CANDIDATES"
           suite=(python3 framework-benchmarks/scripts/colocated-suite.py run
-            --protocol v3 --fail-fast --vm "$BENCHMARK_VM" --guest-run-root /var/tmp/fb-runs)
+            --fail-fast --vm "$BENCHMARK_VM" --guest-run-root /var/tmp/fb-runs)
           for candidate in "${candidates[@]}"; do
             suite+=(--bundle "$candidate=$BENCHMARK_BUNDLES/$candidate")
           done
           "${suite[@]}" --preparation --output "$BENCHMARK_OUTPUT/preparation"
-      - name: Run two measured rounds
-        if: ${{ inputs.measure }}
-        run: |
-          read -r -a candidates <<< "$BENCHMARK_CANDIDATES"
-          suite=(python3 framework-benchmarks/scripts/colocated-suite.py run
-            --protocol v3 --fail-fast --vm "$BENCHMARK_VM" --guest-run-root /var/tmp/fb-runs)
-          for candidate in "${candidates[@]}"; do
-            suite+=(--bundle "$candidate=$BENCHMARK_BUNDLES/$candidate")
-          done
-          "${suite[@]}" --output "$BENCHMARK_OUTPUT/measurement"
+          if [[ "$MEASURE" == true ]]; then
+            "${suite[@]}" --output "$BENCHMARK_OUTPUT/measurement"
+          fi
       - name: Collect Lima diagnostics on failure
         if: ${{ failure() }}
         run: |

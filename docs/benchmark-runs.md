@@ -4,7 +4,17 @@ This page collects reference results, historical comparisons and community
 experiments. Hardware, workloads, and configuration determine which results
 can be compared directly.
 
-## Current reference — v3.1
+## Current reference — v4.0, December 23
+
+All seven stacks completed two rounds at 100 RPS on a Debian 13 guest with
+one vCPU, 512 MiB RAM, no swap and colocated PostgreSQL 18.7. All 259,000
+sustained requests succeeded. [Protocol v4](../framework-benchmarks/protocol-v4.md)
+uses persistent HTTP connections. The [v4.0 results](../framework-benchmarks/evidence/v4-reference/README.md)
+compare both rounds with v3.1, which opened a fresh connection per request.
+
+![Two-round means for the seven-stack v4.0 reference](../framework-benchmarks/evidence/v4-reference/means.svg)
+
+## Historical reference — v3.1, December 19–20
 
 Seven stacks completed 14 runs at 100 RPS with 259,000 successful sustained
 requests. The Debian 13 guest had one vCPU, 512 MiB RAM, zero swap and colocated
@@ -44,11 +54,33 @@ OOM kills.
 - [V1 protocol](../framework-benchmarks/protocol-v1.md) and [suite guide](../framework-benchmarks/suite-v1.md)
 - [Original v1 implementation and configuration at the benchmark-v1 tag](https://github.com/PVRLabs/framework-benchmarks/tree/benchmark-v1)
 
+Pre-release runs used historical market prices. The public v1 fixture uses
+synthetic prices with the same symbols, sample count and replay cadence.
+The archive omits historical prices and derived portfolio valuations, but
+preserves the accepted measurements, slot observations, memory samples,
+pressure counters and artifact hashes. Host identifiers and local paths
+were redacted.
+
 The subsequent v2 reference uses 100 requests per second and 32 pending slots.
 Those changes matter when comparing it with v1. The [v2 reference report](../framework-benchmarks/evidence/v2-reference/README.md)
 describes the recorded results and CPU instrumentation.
 
 ## Featured branch experiments
+
+### Vert.x and three JDBC stacks
+
+The [Vert.x experiment](https://github.com/PVRLabs/framework-benchmarks/tree/experiment-vertx)
+compared Vert.x 5.2.5 and its reactive PostgreSQL client with Jex, Spring Boot
+and Helidon in a separate four-stack run under protocol v4. All 148,000
+sustained requests succeeded at 100 RPS on a one-vCPU, 512 MiB guest.
+
+Vert.x recorded the lowest sustained p99 in both rounds (6.91 and 6.96 ms).
+Its implementation incorporated recommendations from @franz1981 in
+[issue #7](https://github.com/PVRLabs/framework-benchmarks/issues/7), including
+prepared statement caching, a single event loop and pipelined database reads.
+Readiness includes database initialization, where Vert.x used set-based inserts.
+
+[Two-round means](https://github.com/PVRLabs/framework-benchmarks/blob/4ae30dcbe4cd6815c7394be27dbc56acdb7a8b2c/framework-benchmarks/evidence/vertx-v4-comparison/means.svg) · [Individual rounds](https://github.com/PVRLabs/framework-benchmarks/blob/4ae30dcbe4cd6815c7394be27dbc56acdb7a8b2c/framework-benchmarks/evidence/vertx-v4-comparison/featured.svg) · [Measurements](https://github.com/PVRLabs/framework-benchmarks/blob/4ae30dcbe4cd6815c7394be27dbc56acdb7a8b2c/framework-benchmarks/evidence/vertx-v4-comparison/measurements.csv)
 
 ### Rust, Go and Java comparison
 

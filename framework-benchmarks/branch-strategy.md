@@ -15,8 +15,8 @@ the GitHub Actions workflow and local setup remain practical to maintain.
 ## What belongs on main
 
 Keep the core methodology, workload, correctness contract, workflow, and
-maintained set of comparable applications on `main`. The v3.1 reference covers
-the seven candidates in the [v3 suite](suite-v3.md). Integrate a new reference
+maintained set of comparable applications on `main`. The [v4.0 reference](evidence/v4-reference/README.md)
+covers seven candidates. Integrate a new reference
 on a dedicated branch from `main` for review. Keep accepted measurements tied
 to the protocol and revisions that produced them. A material protocol change
 gets a new version. A focused candidate selection or dependency update keeps
@@ -25,6 +25,12 @@ the same protocol when the measurement rules are unchanged.
 `main` is also the starting point for discovering published comparisons.
 Link relevant experiment reports from `main`, even when their implementation
 and evidence live on a separate branch.
+
+When promoting a reference, make its protocol the default for new local and
+GitHub Actions runs in the same change. Update the featured results, runs
+index, suite examples and custom-run instructions together. Verify that
+preparation and measurement agree and that historical manifests still
+regenerate with their recorded protocols.
 
 ## What belongs in an experiment branch
 

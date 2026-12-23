@@ -35,7 +35,7 @@ parsing failures use CoilBase Jex's safe bad-request response; unexpected errors
 are sanitized and logged.
 
 With the existing PostgreSQL 18 VM and tunnel from
-[reproduction guide](../../README.md#postgresql-correctness), run the shared suite:
+[reproduction guide](../suite.md#postgresql-correctness), run the shared suite:
 
 ```sh
 python3 framework-benchmarks/scripts/verify-postgres.py --jex \

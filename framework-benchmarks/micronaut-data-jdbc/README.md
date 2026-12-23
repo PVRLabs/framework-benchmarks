@@ -42,8 +42,7 @@ Keep `portfolio-micronaut-data-jdbc.jar` with its adjacent `lib/` directory
 and launch with `java -jar portfolio-micronaut-data-jdbc.jar`. The app binds to
 loopback and uses the suite's `SERVER_PORT`, `MARKET_DB_*`,
 `PORTFOLIO_SEED_USERS` and `MARKET_POLL_*` inputs. It also accepts
-`MARKET_FIXTURE_URL`. See the [shared PostgreSQL verification instructions](../../README.md#postgresql-correctness)
-and the [v3 suite guide](../suite-v3.md).
+`MARKET_FIXTURE_URL`. See the [shared PostgreSQL verification instructions](../suite.md#postgresql-correctness).
 
 ## Observability
 
