@@ -45,44 +45,17 @@ The candidates share the PostgreSQL schema, correctness contract, and public
 synthetic replay. See the [v3 suite guide](framework-benchmarks/suite-v3.md)
 and the [v2 suite guide](framework-benchmarks/suite-v2.md) for historical reproduction.
 
-## Featured benchmark — v3.1
+## Featured benchmark — v4.0
 
-The v3.1 reference incorporates community feedback on [observability parity (#5)](https://github.com/PVRLabs/framework-benchmarks/issues/5)
-and [Spring Boot configuration (#6)](https://github.com/PVRLabs/framework-benchmarks/issues/6).
-All seven stacks now expose application metrics. We removed unused dependencies
-from the Spring Boot distribution and simplified request handling and quote polling.
-Both v3.0 and v3.1 use [protocol v3](framework-benchmarks/protocol-v3.md)
-with the same hardware, JVM settings, workload, resource limits and measurement method.
+The v4.0 reference retains the [v3.1](framework-benchmarks/evidence/v3-reference/README.md) application versions, workload and resource limits. [Protocol v4](framework-benchmarks/protocol-v4.md) changes the HTTP driver to reuse connections, reflecting persistent connections in normal application traffic.
 
-All seven stacks passed two rounds on a Debian 13 QEMU/KVM guest with one vCPU,
-512 MiB allocated RAM and zero swap. Each shared the guest with PostgreSQL 18.7
-using password-authenticated TCP loopback with TLS disabled. Java used HotSpot
-27, G1 and a 16–80 MiB heap. All 14 runs sustained 100 RPS and completed all
-259,000 scheduled requests with zero workload errors, timeouts, unsent requests
-or OOM kills.
+All seven stacks passed two rounds on a Debian 13 QEMU/KVM guest with one vCPU, 512 MiB allocated RAM, no swap and colocated PostgreSQL 18.7. All 14 sustained windows completed 18,500 requests at 100 RPS: 259,000 successful requests with no errors, timeouts, unsent requests or recorded OOM kills. Instrumentation remained enabled without periodic scraping during timed phases.
 
-We verified metrics endpoints during preparation and kept instrumentation enabled
-throughout measurement. No StatLite process or periodic scraping ran during timed phases.
+![Reference v4.0 two-round averages for seven stacks. Panels show readiness, peak application RSS, sustained p99 and minimum guest MemAvailable.](framework-benchmarks/evidence/v4-reference/means.svg)
 
-![Reference v3.1 two-round averages for seven stacks. Panels show readiness, peak application RSS, sustained p99 and minimum guest MemAvailable.](framework-benchmarks/evidence/v3-reference/means.svg)
+Go and Rust averaged under half a second to readiness and under 17 MiB sampled peak app RSS. The five Java stacks averaged 4.40–9.93 seconds and 153–222 MiB. Two-round mean sustained p99 ranged from 6.20 to 8.22 ms. Readiness includes database initialization and the first quote; latency includes client scheduling and SSH transport.
 
-Go and Rust averaged under half a second to readiness and under 17 MiB of
-sampled peak app RSS. The five Java stacks averaged 4.46–9.99 seconds
-and 151.03–224.72 MiB. Across all stacks, two-round mean sustained p99
-ranged from 6.97 to 9.25 ms. Readiness includes database initialization and
-first quote, and latency includes client scheduling and SSH transport.
-
-Compared with [v3.0](framework-benchmarks/evidence/v3-reference-20261214/README.md),
-**Spring Boot’s mean peak RSS fell 5.9%**, from 230.49 to 216.92 MiB.
-Jex had the lowest Java peak RSS with CoilBase monitoring enabled.
-Its mean peak stayed close to v3.0 (150.58 to 151.03 MiB), as did p99
-(8.48 to 8.45 ms). Application, dependency and instrumentation changes
-shipped together, so the comparison cannot isolate their individual costs.
-
-See the [v3.1 reference measurements](framework-benchmarks/evidence/v3-reference/README.md)
-for both rounds, the two-round means, and offline reproduction. The
-[v2 reference](framework-benchmarks/evidence/v2-reference/README.md) remains
-available with its original stack versions and measurement method.
+Compared with v3.1, mean guest non-idle CPU and p99 were lower for all seven stacks; app RSS changes were mixed. These are separate fixed-load runs with different HTTP connection behavior, so they do not isolate the cause or establish maximum throughput. See the [v4.0 reference measurements](framework-benchmarks/evidence/v4-reference/README.md) for both rounds, connection reuse and offline reproduction.
 
 ### Try your own JVM settings
 
@@ -186,27 +159,38 @@ Protocol v3 disables PostgreSQL TLS for password-authenticated loopback connecti
 
 Follow the [v3 suite guide](framework-benchmarks/suite-v3.md) to deploy the
 seven bundles, run `verify-v3-candidates.sh` against the disposable guest
-database, and complete the shortened preparation suite.
+database, and run the shortened preparation suite. For the featured v4.0
+benchmark, replace `--protocol v3` with `--protocol v4` in the preparation
+command. Keep the PostgreSQL setup flags unchanged.
 
 ### Benchmark execution
 
-Run the measurement in a fresh output directory with `--preparation` omitted.
+After reviewing preparation, run the featured benchmark with `--protocol v4`
+and omit `--preparation`. Use a fresh output directory and the variables
+from the suite guide in the same Bash session.
+
+```bash
+python3 framework-benchmarks/scripts/colocated-suite.py run --protocol v4 \
+  --vm "$vm" --guest-run-root /var/tmp/fb-v4-runs \
+  --output "$output/measurement" "${args[@]}"
+```
+
 The full suite runs each candidate twice at 100 RPS during sustained
 measurement. Use the [JVM settings guide](framework-benchmarks/custom-runs.md)
 for custom comparisons.
 
 ### Regenerate the reference report
 
-Extract the curated v3.1 evidence and run the current offline reporter.
+Extract the curated v4.0 evidence and run the current offline reporter.
 
 ```bash
 evidence=$(mktemp -d)
-tar -xzf framework-benchmarks/evidence/v3-reference/offline-evidence.tar.gz -C "$evidence"
+tar -xzf framework-benchmarks/evidence/v4-reference/offline-evidence.tar.gz -C "$evidence"
 python3 framework-benchmarks/scripts/colocated-suite.py report "$evidence/offline-evidence/suite.json"
 ```
 
 The reporter writes `report.html` and the per-round chart `featured.svg` beside the manifest. Completed two-round suites also produce `means.svg`.
-It supports current v2 and v3 manifests. For archived datasets, use the
+It supports v2, v3, and v4 manifests. For archived datasets, use the
 [original v2 evidence notes](framework-benchmarks/evidence/v2-reference/README.md)
 and the `benchmark-v1` tag for v1 regeneration.
 

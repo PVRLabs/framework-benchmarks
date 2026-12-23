@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1000" role="img" aria-labelledby="title desc">
+<title id="title">Framework Benchmarks · v4.0</title>
+<desc id="desc">Readiness, application RSS, latency and guest memory headroom averaged over two rounds. Lower is better for readiness time, application RSS and latency. Higher is better for guest memory headroom.</desc>
+<rect width="1200" height="1000" fill="#f0f5fa"/>
+<g font-family="Arial, Helvetica, sans-serif" fill="#12283e">
+<g transform="translate(36 24)" aria-hidden="true"><path d="M24 2v10 M38 2v10 M52 2v10 M24 64v10 M38 64v10 M52 64v10 M2 24h10 M2 38h10 M2 52h10 M64 24h10 M64 38h10 M64 52h10" stroke="#12283e" stroke-width="4" stroke-linecap="round"/><rect x="8" y="8" width="60" height="60" rx="8" fill="#12283e"/><rect x="13" y="13" width="50" height="50" rx="5" fill="none" stroke="#85c5cb" stroke-opacity=".7"/><text x="19" y="45" font-size="33" font-weight="700" fill="#ffffff">1</text><g fill="#85c5cb"><rect x="39" y="37" width="5" height="8" rx="1"/><rect x="46" y="32" width="5" height="13" rx="1"/><rect x="53" y="26" width="5" height="19" rx="1"/><text x="38" y="58" text-anchor="middle" font-size="14" font-weight="700">vCPU</text></g></g>
+<text x="128" y="58" font-size="39" font-weight="700">Framework Benchmarks · v4.0</text>
+<text x="128" y="94" font-size="21">Debian 13 · 1 vCPU · 512 MiB · PostgreSQL 18.7 · HotSpot 27, Go and Rust · 100 RPS sustained</text>
+<rect x="36" y="114" width="20" height="20" fill="#176b76"/><text x="66" y="131" font-size="20">Two-round mean</text>
+<rect x="36" y="152" width="554" height="374" rx="12" fill="white"/><text x="56" y="186" font-size="24" font-weight="700">App readiness (s)</text><text x="570" y="186" font-size="18" text-anchor="end">lower is better</text>
+<text x="56" y="226" font-size="20">Jex + Jdbi</text>
+<rect x="274" y="212" width="101.43" height="14" fill="#176b76"/><text x="382.43" y="225" font-size="18">4.40</text>
+<text x="56" y="274" font-size="20">Quarkus + Jdbi</text>
+<rect x="274" y="260" width="136.51" height="14" fill="#176b76"/><text x="417.51" y="273" font-size="18">5.92</text>
+<text x="56" y="322" font-size="20">Spring Boot + JDBC</text>
+<rect x="274" y="308" width="229.00" height="14" fill="#176b76"/><text x="510.00" y="321" font-size="18">9.93</text>
+<text x="56" y="370" font-size="20">Micronaut Data JDBC</text>
+<rect x="274" y="356" width="165.49" height="14" fill="#176b76"/><text x="446.49" y="369" font-size="18">7.17</text>
+<text x="56" y="418" font-size="20">Helidon Data JDBC</text>
+<rect x="274" y="404" width="113.41" height="14" fill="#176b76"/><text x="394.41" y="417" font-size="18">4.92</text>
+<text x="56" y="466" font-size="20">Go net/http</text>
+<rect x="274" y="452" width="10.71" height="14" fill="#176b76"/><text x="291.71" y="465" font-size="18">0.46</text>
+<text x="56" y="514" font-size="20">Rust Axum + SQLx</text>
+<rect x="274" y="500" width="8.25" height="14" fill="#176b76"/><text x="289.25" y="513" font-size="18">0.36</text>
+<rect x="610" y="152" width="554" height="374" rx="12" fill="white"/><text x="630" y="186" font-size="24" font-weight="700">Sampled peak app RSS (MiB)</text><text x="1144" y="186" font-size="18" text-anchor="end">lower is better</text>
+<text x="630" y="226" font-size="20">Jex + Jdbi</text>
+<rect x="848" y="212" width="157.83" height="14" fill="#176b76"/><text x="1012.83" y="225" font-size="18">153.29</text>
+<text x="630" y="274" font-size="20">Quarkus + Jdbi</text>
+<rect x="848" y="260" width="212.23" height="14" fill="#176b76"/><text x="1067.23" y="273" font-size="18">206.13</text>
+<text x="630" y="322" font-size="20">Spring Boot + JDBC</text>
+<rect x="848" y="308" width="229.00" height="14" fill="#176b76"/><text x="1084.00" y="321" font-size="18">222.41</text>
+<text x="630" y="370" font-size="20">Micronaut Data JDBC</text>
+<rect x="848" y="356" width="224.01" height="14" fill="#176b76"/><text x="1079.01" y="369" font-size="18">217.57</text>
+<text x="630" y="418" font-size="20">Helidon Data JDBC</text>
+<rect x="848" y="404" width="189.23" height="14" fill="#176b76"/><text x="1044.23" y="417" font-size="18">183.79</text>
+<text x="630" y="466" font-size="20">Go net/http</text>
+<rect x="848" y="452" width="16.74" height="14" fill="#176b76"/><text x="871.74" y="465" font-size="18">16.25</text>
+<text x="630" y="514" font-size="20">Rust Axum + SQLx</text>
+<rect x="848" y="500" width="6.75" height="14" fill="#176b76"/><text x="861.75" y="513" font-size="18">6.56</text>
+<rect x="36" y="542" width="554" height="374" rx="12" fill="white"/><text x="56" y="576" font-size="24" font-weight="700">Sustained p99 latency (ms)</text><text x="570" y="576" font-size="18" text-anchor="end">lower is better</text>
+<text x="56" y="616" font-size="20">Jex + Jdbi</text>
+<rect x="274" y="602" width="224.32" height="14" fill="#176b76"/><text x="505.32" y="615" font-size="18">8.05</text>
+<text x="56" y="664" font-size="20">Quarkus + Jdbi</text>
+<rect x="274" y="650" width="229.00" height="14" fill="#176b76"/><text x="510.00" y="663" font-size="18">8.22</text>
+<text x="56" y="712" font-size="20">Spring Boot + JDBC</text>
+<rect x="274" y="698" width="228.55" height="14" fill="#176b76"/><text x="509.55" y="711" font-size="18">8.21</text>
+<text x="56" y="760" font-size="20">Micronaut Data JDBC</text>
+<rect x="274" y="746" width="225.96" height="14" fill="#176b76"/><text x="506.96" y="759" font-size="18">8.11</text>
+<text x="56" y="808" font-size="20">Helidon Data JDBC</text>
+<rect x="274" y="794" width="196.22" height="14" fill="#176b76"/><text x="477.22" y="807" font-size="18">7.04</text>
+<text x="56" y="856" font-size="20">Go net/http</text>
+<rect x="274" y="842" width="181.14" height="14" fill="#176b76"/><text x="462.14" y="855" font-size="18">6.50</text>
+<text x="56" y="904" font-size="20">Rust Axum + SQLx</text>
+<rect x="274" y="890" width="172.76" height="14" fill="#176b76"/><text x="453.76" y="903" font-size="18">6.20</text>
+<rect x="610" y="542" width="554" height="374" rx="12" fill="white"/><text x="630" y="576" font-size="24" font-weight="700">Min guest MemAvailable (MiB)</text><text x="1144" y="576" font-size="18" text-anchor="end">higher is better</text>
+<text x="630" y="616" font-size="20">Jex + Jdbi</text>
+<rect x="848" y="602" width="137.48" height="14" fill="#176b76"/><text x="992.48" y="615" font-size="18">189.62</text>
+<text x="630" y="664" font-size="20">Quarkus + Jdbi</text>
+<rect x="848" y="650" width="96.70" height="14" fill="#176b76"/><text x="951.70" y="663" font-size="18">133.37</text>
+<text x="630" y="712" font-size="20">Spring Boot + JDBC</text>
+<rect x="848" y="698" width="80.39" height="14" fill="#176b76"/><text x="935.39" y="711" font-size="18">110.87</text>
+<text x="630" y="760" font-size="20">Micronaut Data JDBC</text>
+<rect x="848" y="746" width="88.99" height="14" fill="#176b76"/><text x="943.99" y="759" font-size="18">122.74</text>
+<text x="630" y="808" font-size="20">Helidon Data JDBC</text>
+<rect x="848" y="794" width="114.24" height="14" fill="#176b76"/><text x="969.24" y="807" font-size="18">157.57</text>
+<text x="630" y="856" font-size="20">Go net/http</text>
+<rect x="848" y="842" width="224.51" height="14" fill="#176b76"/><text x="1079.51" y="855" font-size="18">309.67</text>
+<text x="630" y="904" font-size="20">Rust Axum + SQLx</text>
+<rect x="848" y="890" width="229.00" height="14" fill="#176b76"/><text x="1084.00" y="903" font-size="18">315.85</text>
+<text x="36" y="950" font-size="19" textLength="780.46" lengthAdjust="spacingAndGlyphs">Memory uses sampled peaks and minima. p99 includes client scheduling and SSH transport.</text>
+<text x="36" y="978" font-size="19">Complete application stacks. Jex and Quarkus use CoilBase for structure and persistence integration.</text>
+<a href="https://github.com/PVRLabs/framework-benchmarks">
+<text x="1164" y="950" text-anchor="end" font-size="16" fill-opacity=".8" textLength="321.91" lengthAdjust="spacingAndGlyphs">github.com/PVRLabs/framework-benchmarks</text></a>
+</g></svg>
