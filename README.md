@@ -60,8 +60,10 @@ Vert.x recorded the lowest sustained p99 in both rounds (6.91 and 6.96 ms).
 Readiness includes database initialization and the first quote. Vert.x seeds
 the database with set-based inserts, which affects readiness comparisons.
 
-Thanks to @franz1981 for the recommendations in [issue #7](https://github.com/PVRLabs/framework-benchmarks/issues/7)
-that we incorporated into the optimized Vert.x implementation.
+Thanks to @franz1981 for recommending prepared statement caching, a single
+event loop for the one-vCPU guest, and pipelined database reads in
+[issue #7](https://github.com/PVRLabs/framework-benchmarks/issues/7).
+We incorporated all three recommendations into the Vert.x implementation.
 
 The [earlier Vert.x comparison](framework-benchmarks/evidence/vertx-monitored-comparison/README.md)
 used fresh HTTP connections and an earlier Vert.x implementation.
