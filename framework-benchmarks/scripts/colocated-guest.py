@@ -50,6 +50,10 @@ def main():
     def save(name, obj):
         if name.endswith(('-start.json', '-end.json')):
             obj['cpu_stat'] = Path('/proc/stat').read_text().splitlines()[0]
+            if postgres_cgroup:
+                obj["postgres_cpu_stat"] = (postgres_cgroup / "cpu.stat").read_text()
+            if app and app.poll() is None:
+                obj["app_stat"] = Path(f"/proc/{app.pid}/stat").read_text()
         (out/name).write_text(json.dumps(obj, indent=2)+'\n')
     def capture(name, *cmd, **kw):
         with (out/name).open('w') as f:
