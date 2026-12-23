@@ -86,7 +86,7 @@ def seed(db):
     print('PASS: independent SQL seed counts, names, every quantity and marker', flush=True)
 
 
-def check(base, db):
+def check(base, db, *, split_reads=False):
     def edit(user, symbol, quantity):
         return request(base, f'/users/{user}/holdings/{symbol}', {'quantity': quantity}, 204)
 
@@ -95,9 +95,13 @@ def check(base, db):
     with ThreadPoolExecutor(max_workers=12) as executor:
         with db.transaction('SELECT id FROM users WHERE id=1 FOR UPDATE;'):
             blocked = executor.submit(edit, 1, 'AAPL', 7)
+            if split_reads:
+                eventually(lambda: db.sql("SELECT count(*) FROM pg_stat_activity WHERE usename='fb_baseline' AND wait_event_type='Lock';") == '1')
+                executor.submit(edit, 2, 'NVDA', 9).result(timeout=5)
             other_symbol = executor.submit(edit, 1, 'GOOG', 3)
             eventually(lambda: int(db.sql("SELECT count(*) FROM pg_stat_activity WHERE usename='fb_baseline' AND wait_event_type='Lock';")) == 2)
-            executor.submit(edit, 2, 'NVDA', 9).result(timeout=5)
+            if not split_reads:
+                executor.submit(edit, 2, 'NVDA', 9).result(timeout=5)
             assert not blocked.done() and not other_symbol.done()
         blocked.result(timeout=5)
         other_symbol.result(timeout=5)
@@ -121,17 +125,20 @@ def check(base, db):
         assert db.sql('SELECT count(*) FROM portfolio_holdings WHERE user_id=1 AND quantity=1;') == '3'
         print('PASS: held user lock, different-user independence, commit order, concurrent insert/update/delete', flush=True)
 
-        # Force all pool connections to be occupied by distinct blocked edits.
+        writers = 2 if split_reads else 4
+        sessions = 3 if split_reads else 4
         with db.transaction('SELECT id FROM users WHERE id BETWEEN 10 AND 13 ORDER BY id FOR UPDATE;'):
-            jobs = [executor.submit(edit, user, 'AAPL', 5) for user in range(10,14)]
-            eventually(lambda: db.sql("SELECT count(*) FROM pg_stat_activity WHERE usename='fb_baseline' AND wait_event_type='Lock';") == '4')
-            fifth = executor.submit(edit, 14, 'AAPL', 6)
+            jobs = [executor.submit(edit, user, 'AAPL', 5) for user in range(10, 10 + writers)]
+            eventually(lambda: db.sql("SELECT count(*) FROM pg_stat_activity WHERE usename='fb_baseline' AND wait_event_type='Lock';") == str(writers))
+            queued = executor.submit(edit, 14, 'AAPL', 6)
+            if split_reads:
+                request(base, '/users/2/portfolio')
             time.sleep(.2)
-            assert not fifth.done()
-            assert db.sql("SELECT count(*) FROM pg_stat_activity WHERE usename='fb_baseline';") == '4'
-        for job in jobs + [fifth]:
+            assert not queued.done()
+            assert db.sql("SELECT count(*) FROM pg_stat_activity WHERE usename='fb_baseline';") == str(sessions)
+        for job in jobs + [queued]:
             job.result(timeout=5)
-        print('PASS: four occupied app connections, fifth request queued, administrative SQL remains available', flush=True)
+        print(f'PASS: {writers} blocked writers, next edit queued, {sessions} sessions, administrative SQL available', flush=True)
 
     before = request(base, '/users/1/portfolio')
     # Stage a partial new quote batch, read while uncommitted, then commit all

@@ -251,7 +251,7 @@ def main():
             assert request(base,'/users/1/portfolio') == before
             assert request(base,'/api/quotes/latest') == latest
             http_check(base)
-            check(base,db)
+            check(base, db, split_reads=args.vertx)
             passed('real CSV HTTP ingestion; app and PostgreSQL restart without fixture; shared HTTP and independent SQL concurrency/snapshot checks')
 
             # Fill the ordinary slots left by the live pool, whose idle
