@@ -20,10 +20,10 @@ python3 framework-benchmarks/scripts/verify-postgres.py --vertx \
 
 ## Architecture and defaults
 
-- The launcher wires a router, one PostgreSQL pool and one fixture HTTP client. SQL calls use Vert.x futures, with bound parameters and explicit row mapping. The launcher waits for schema and seed initialization before it opens the listener.
+- The launcher wires a router, one pipelined PostgreSQL read client, one transaction pool and one fixture HTTP client. SQL calls use Vert.x futures, with bound parameters and explicit row mapping. The launcher waits for schema and seed initialization before it opens the listener.
 - Holding edits lock the user row through commit. Each quote batch commits or rolls back on one pinned connection. Valuation reads holdings and latest prices in the same statement. The asynchronous fixed-delay timer schedules the next poll after the current poll finishes.
-- The shared connection cap is four. Vert.x opens connections on demand and retains them under its default idle policy. The pool keeps its default 30-second acquisition timeout, unbounded wait queue and disabled statement cache. Pipelining is limited to one command per connection so simultaneous database commands require separate connections, as with the JDBC candidates. [Reactive PostgreSQL client documentation](https://vertx.io/docs/vertx-pg-client/java/)
-- Vert.x uses its default two event loops per available processor, giving a pool size of two on the benchmark guest. The default worker pool capacity is 20. Request handlers, polling and database access do not submit blocking work to it. Blocked-thread checks remain active. [Vert.x Core documentation](https://vertx.io/docs/vertx-core/java/)
+- The optimized experiment treats `POOL_MAX_SIZE` as an upper bound. Values below three fail startup. At three or above the allocation stays fixed at one pipelined read connection and two pooled transaction connections, opened on demand. Both clients cache prepared statements. The benchmark cap remains four.
+- The optimized experiment uses one event loop. The default worker pool capacity is 20. Request handlers, polling and database access do not submit blocking work to it. Blocked-thread checks remain active. [Vert.x Core documentation](https://vertx.io/docs/vertx-core/java/)
 - Application logging uses `System.Logger`, and Vert.x uses its JUL fallback in this package. Successful quote polls and failures are logged. Per-request access logging is disabled.
 - Seed initialization uses two set-based prepared inserts to generate the same data in PostgreSQL. Startup-to-readiness includes that work, the first quote poll and the runner's readiness probe interval, so it measures deployment startup with an empty database.
 
