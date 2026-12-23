@@ -47,7 +47,12 @@ and the [v2 suite guide](framework-benchmarks/suite-v2.md) for historical reprod
 
 ## Featured benchmark — v4.0
 
-The v4.0 reference retains the [v3.1](framework-benchmarks/evidence/v3-reference/README.md) application versions, workload and resource limits. [Protocol v4](framework-benchmarks/protocol-v4.md) changes the HTTP driver to reuse connections, reflecting persistent connections in normal application traffic.
+The v4.0 reference retains the [v3.1](framework-benchmarks/evidence/v3-reference/README.md) application versions, workload and resource limits.
+
+[Protocol v4](framework-benchmarks/protocol-v4.md) incorporates feedback from
+@franz1981 in [issue #7](https://github.com/PVRLabs/framework-benchmarks/issues/7),
+which led to the adoption of persistent HTTP connections across all seven
+benchmark candidates.
 
 All seven stacks passed two rounds on a Debian 13 QEMU/KVM guest with one vCPU, 512 MiB allocated RAM, no swap and colocated PostgreSQL 18.7. All 14 sustained windows completed 18,500 requests at 100 RPS: 259,000 successful requests with no errors, timeouts, unsent requests or recorded OOM kills. Instrumentation remained enabled without periodic scraping during timed phases.
 
