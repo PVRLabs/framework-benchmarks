@@ -247,6 +247,10 @@ def inspect_candidate(root, candidate, settings):
         result = dict(offered=data['offered'], completed=data['completed'], successful=data['successful'],
                       errors=data['errors'], timeouts=data['timed_out'], unsent=data['unsent'],
                       achieved_rps=data['achieved_requests_per_second_including_drain'])
+        if settings['id'].split('-')[0] == 'v4':
+            result.update(connections=data['connections'], reuse_ratio=data['reuse_ratio'],
+                          http_reuse_pct=100 * data['reuse_ratio'],
+                          http_connections_created=data['connections'].get('created', 0))
         if data['latency_ms']:
             result.update(p95_ms=data['latency_ms']['p95'], p99_ms=data['latency_ms']['p99'])
         for source, metric in [('dispatch_lag_ms', 'dispatch_p99_ms'),
@@ -515,6 +519,9 @@ when independently verified. Charts include completed phases with verified envir
             applicable += (('app_pss_mib', 'Peak app PSS (MiB)'),)
             if phase != 'idle':
                 applicable += (('queue_p99_ms', 'Queue p99 (ms)'), ('http_p99_ms', 'HTTP p99 (ms)'))
+                if version == 'v4':
+                    applicable += (('http_connections_created', 'HTTP connections opened'),
+                                   ('http_reuse_pct', 'HTTP requests reused (%)'))
         if settings.get('guest_cpu_counters') and phase != 'startup':
             applicable += (('guest_cpu_idle_pct', 'Guest CPU idle (%)'), ('guest_cpu_iowait_pct', 'Guest CPU I/O wait (%)'))
         parts.append(f'<h2>{labels[phase]}</h2><table><thead><tr><th scope="col">Metric</th>')
@@ -919,7 +926,7 @@ def main():
     run.add_argument('--fail-fast', action='store_true', help='Stop after the first unsuccessful candidate')
     run.add_argument('--preparation', action='store_true')
     run.add_argument('--protocol', choices=('v2', 'v3', 'v4'), default='v3',
-                     help='Measurement protocol. v3 requires PostgreSQL ssl=off')
+                     help='Measurement protocol. v3 and v4 require PostgreSQL ssl=off')
     comparison = run.add_mutually_exclusive_group()
     comparison.add_argument('--go-comparison', action='store_true', help='Compare Go with Jex, Quarkus and Spring Boot')
     comparison.add_argument('--rust-comparison', action='store_true', help='Compare Rust, Go, Jex and Spring Boot')

@@ -102,6 +102,20 @@ class SuiteTest(unittest.TestCase):
             self.assertNotIn('--protocol', args)
             self.assertEqual(runner.call_count, 1)
 
+    def test_v4_requests_keep_alive_and_v3_transport(self):
+        bundles = {key: '/' + key for key in suite.FOUR_CANDIDATE_STACKS}
+        with tempfile.TemporaryDirectory() as temp, \
+             patch.object(suite.platform, 'system', return_value='Linux'), \
+             patch.object(suite, 'verify_guest_storage'), \
+             patch.object(suite.runner, 'main', return_value=True) as runner:
+            self.assertTrue(suite.run_suite(Path(temp)/'v4', bundles, 'vm', '/runs',
+                                            fail_fast=True, version='v4'))
+            args = runner.call_args.args[0]
+            self.assertIn('--keep-alive', args)
+            self.assertIn('--require-postgres-v3', args)
+            self.assertEqual(suite.protocol(version='v4')['postgres']['ssl'], 'off')
+            self.assertEqual(suite.protocol(version='v4')['id'], 'v4')
+
     def test_configuration_loading_and_validation(self):
         config = suite.benchmark_config
         self.assertEqual(config.DEFAULT_PATH.name, 'config-v2.json')
