@@ -16,9 +16,11 @@ class PortfolioService {
     }
 
     Future<Portfolio> portfolio(long userId) {
-        return repository.userExists(userId).compose(found -> {
+        var exists = repository.userExists(userId);
+        var prices = repository.findHoldingsWithLatestPrices(userId);
+        return exists.compose(found -> {
             if (!found) return Future.failedFuture(new UserNotFoundException());
-            return repository.findHoldingsWithLatestPrices(userId).map(priced -> {
+            return prices.map(priced -> {
                 List<Holding> holdings = priced.stream().map(this::valueHolding).toList();
                 BigDecimal total =
                         holdings.stream().map(Holding::value).reduce(BigDecimal.ZERO, BigDecimal::add);

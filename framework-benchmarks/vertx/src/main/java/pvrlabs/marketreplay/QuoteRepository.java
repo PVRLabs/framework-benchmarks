@@ -2,6 +2,7 @@ package pvrlabs.marketreplay;
 
 import io.vertx.core.Future;
 import io.vertx.sqlclient.Pool;
+import io.vertx.sqlclient.SqlClient;
 import io.vertx.sqlclient.Row;
 import io.vertx.sqlclient.RowSet;
 import io.vertx.sqlclient.Tuple;
@@ -14,8 +15,10 @@ import java.util.List;
 final class QuoteRepository {
     private static final String COLUMNS = "id, fetched_at, cycle, sample_index, market_time, symbol, price";
     private final Pool pool;
+    private final SqlClient reads;
 
-    QuoteRepository(Pool pool) {
+    QuoteRepository(Pool pool, SqlClient reads) {
+        this.reads = reads;
         this.pool = pool;
     }
 
@@ -36,13 +39,13 @@ final class QuoteRepository {
     }
 
     Future<List<QuoteObservation>> latest() {
-        return pool.preparedQuery("SELECT " + COLUMNS + " FROM quote_samples WHERE id IN "
+        return reads.preparedQuery("SELECT " + COLUMNS + " FROM quote_samples WHERE id IN "
                 + "(SELECT MAX(id) FROM quote_samples GROUP BY symbol) ORDER BY symbol")
                 .execute().map(QuoteRepository::observations);
     }
 
     Future<List<QuoteObservation>> history() {
-        return pool.preparedQuery("SELECT " + COLUMNS + " FROM (SELECT " + COLUMNS
+        return reads.preparedQuery("SELECT " + COLUMNS + " FROM (SELECT " + COLUMNS
                 + ", ROW_NUMBER() OVER (PARTITION BY symbol ORDER BY id DESC) AS position "
                 + "FROM quote_samples) recent WHERE position <= 390 ORDER BY id")
                 .execute().map(QuoteRepository::observations);

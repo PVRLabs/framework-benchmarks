@@ -29,21 +29,23 @@ public final class PortfolioApplication {
         var connect = PgConnectOptions.fromUri(url.startsWith("jdbc:") ? url.substring(5) : url)
                 .setUser(env("MARKET_DB_USER", "fb_baseline"))
                 .setPassword(env("MARKET_DB_PASSWORD", "fb_baseline"))
-                .setCachePreparedStatements(true)
-                .setPipeliningLimit(1);
+                .setCachePreparedStatements(true);
         int port = Integer.parseInt(env("SERVER_PORT", "8080"));
         int users = Integer.parseInt(env("PORTFOLIO_SEED_USERS", "1000"));
         int poolSize = Integer.parseInt(env("POOL_MAX_SIZE", "4"));
+        if (poolSize < 3) throw new IllegalArgumentException("Three database connections required");
         var vertx = Vertx.vertx(new io.vertx.core.VertxOptions().setEventLoopPoolSize(1));
         try {
             var pool = PgBuilder.pool().using(vertx).connectingTo(connect)
-                    .with(new PoolOptions().setMaxSize(poolSize)).build();
-            var quotes = new QuoteRepository(pool);
+                    .with(new PoolOptions().setMaxSize(2)).build();
+            var reads = PgBuilder.client().using(vertx).connectingTo(connect)
+                    .with(new PoolOptions().setMaxSize(1)).build();
+            var quotes = new QuoteRepository(pool, reads);
             var poller = new QuotePoller(vertx, quotes, env("MARKET_FIXTURE_URL", "http://127.0.0.1:8090/quotes"),
                     Long.parseLong(env("MARKET_POLL_INTERVAL_MS", "60000")),
                     Long.parseLong(env("MARKET_POLL_INITIAL_DELAY_MS", "0")),
                     Boolean.parseBoolean(env("MARKET_POLL_ENABLED", "true")));
-            var router = routes(vertx, pool, new PortfolioService(new PortfolioRepository(pool)), quotes);
+            var router = routes(vertx, pool, new PortfolioService(new PortfolioRepository(pool, reads)), quotes);
             // Only the launcher waits. Schema creation and all serving use asynchronous I/O.
             PortfolioInitializer.initialize(pool, users)
                     .compose(ignored -> vertx.createHttpServer().requestHandler(router).listen(port, "127.0.0.1"))

@@ -2,6 +2,7 @@ package pvrlabs.marketreplay;
 
 import io.vertx.core.Future;
 import io.vertx.sqlclient.Pool;
+import io.vertx.sqlclient.SqlClient;
 import io.vertx.sqlclient.Tuple;
 
 import java.math.BigDecimal;
@@ -10,18 +11,20 @@ import java.util.List;
 
 final class PortfolioRepository {
     private final Pool pool;
+    private final SqlClient reads;
 
-    PortfolioRepository(Pool pool) {
+    PortfolioRepository(Pool pool, SqlClient reads) {
+        this.reads = reads;
         this.pool = pool;
     }
 
     Future<Boolean> userExists(long id) {
-        return pool.preparedQuery("SELECT id FROM users WHERE id=$1").execute(Tuple.of(id))
+        return reads.preparedQuery("SELECT id FROM users WHERE id=$1").execute(Tuple.of(id))
                 .map(rows -> rows.size() != 0);
     }
 
     Future<List<PricedHolding>> findHoldingsWithLatestPrices(long id) {
-        return pool.preparedQuery("""
+        return reads.preparedQuery("""
                 SELECT h.symbol, h.quantity, q.price FROM portfolio_holdings h
                 LEFT JOIN quote_samples q ON q.id=(SELECT MAX(s.id) FROM quote_samples s WHERE s.symbol=h.symbol)
                 WHERE h.user_id=$1 ORDER BY h.symbol
