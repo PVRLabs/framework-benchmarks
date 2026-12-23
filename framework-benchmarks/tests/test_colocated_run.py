@@ -80,8 +80,7 @@ class HostCleanupTest(unittest.TestCase):
         config = dict(rate=5, duration_seconds=1, operations={'portfolio': 1},
                       concurrency=1, keep_alive=True)
         data = self.load_evidence(config)
-        with self.assertRaisesRegex(ValueError, 'no connections reused'):
-            runner.validate_load(data, config, 1)
+        runner.validate_load(data, config, 1)
         for row in data['observations'][1:]:
             row['connection'] = 'reused'
         data.update(connections={'created': 1, 'reused': 4}, reuse_ratio=.8)

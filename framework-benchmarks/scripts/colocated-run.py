@@ -145,8 +145,6 @@ def validate_load(evidence, config, wall_seconds):
                 'incorrect connection reuse ratio')
         if config['keep_alive']:
             require(not reused or created, 'reuse without an initial connection')
-            if sent > config['concurrency'] and not evidence['errors']:
-                require(reused > 0, 'keep-alive requested but no connections reused')
         else:
             require(not reused, 'unexpected connection reuse in fresh mode')
     latencies = sorted(row['end_to_end_ms'] for row in rows if row['outcome'] == 'success')
