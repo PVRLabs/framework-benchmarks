@@ -159,7 +159,7 @@ def run_load(output, seconds, rate=5, workers=8, name='load'):
     driver = ROOT/WORKLOAD
     config_path = output/f'{name}-config.json'
     config = json.loads(driver.with_name('default.json').read_text())
-    config.update(base_url='http://127.0.0.1:18080', rate=rate, duration_seconds=seconds,
+    config.update(keep_alive=True, base_url='http://127.0.0.1:18080', rate=rate, duration_seconds=seconds,
                   concurrency=workers, pending_capacity=32)
     config_path.write_text(json.dumps(config, indent=2)+'\n')
     result_path = output/f'{name}.json'
