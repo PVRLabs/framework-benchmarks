@@ -45,7 +45,28 @@ The candidates share the PostgreSQL schema, correctness contract, and public
 synthetic replay. See the [v3 suite guide](framework-benchmarks/suite-v3.md)
 and the [v2 suite guide](framework-benchmarks/suite-v2.md) for historical reproduction.
 
-## Featured benchmark — v3.1
+## Vert.x comparison — protocol v4
+
+[Vert.x 5.2.5](framework-benchmarks/vertx/README.md) used its reactive PostgreSQL
+client alongside three JDBC stacks in this comparison. Each stack completed
+both rounds at 100 requests per second with persistent HTTP connections.
+All 148,000 sustained requests succeeded.
+
+![Two-round means for Vert.x, Jex, Spring Boot and Helidon showing readiness, peak app RSS, p99 latency and guest memory headroom](framework-benchmarks/evidence/vertx-v4-comparison/means.svg)
+
+[Individual rounds](framework-benchmarks/evidence/vertx-v4-comparison/featured.svg) · [Chart data](framework-benchmarks/evidence/vertx-v4-comparison/measurements.csv)
+
+Vert.x recorded the lowest sustained p99 in both rounds (6.91 and 6.96 ms).
+Readiness includes database initialization and the first quote. Vert.x seeds
+the database with set-based inserts, which affects readiness comparisons.
+
+Thanks to @franz1981 for the recommendations in [issue #7](https://github.com/PVRLabs/framework-benchmarks/issues/7)
+that we incorporated into the optimized Vert.x implementation.
+
+The [earlier Vert.x comparison](framework-benchmarks/evidence/vertx-monitored-comparison/README.md)
+used fresh HTTP connections and an earlier Vert.x implementation.
+
+## Historical seven-stack reference — v3.1
 
 The v3.1 reference incorporates community feedback on [observability parity (#5)](https://github.com/PVRLabs/framework-benchmarks/issues/5)
 and [Spring Boot configuration (#6)](https://github.com/PVRLabs/framework-benchmarks/issues/6).
@@ -182,20 +203,24 @@ a read-only workload with no colocated application. Here, PostgreSQL allows
 10 connections instead of five, including one reserved superuser slot.
 Protocol v3 disables PostgreSQL TLS for password-authenticated loopback connections. See the [v3 protocol](framework-benchmarks/protocol-v3.md).
 
-### PostgreSQL correctness
+### PostgreSQL correctness for the historical v3 reference
+
+The preparation and execution steps below reproduce the seven-stack v3.1
+reference with fresh HTTP connections. The four-stack Vert.x comparison
+above used protocol v4 with persistent HTTP connections.
 
 Follow the [v3 suite guide](framework-benchmarks/suite-v3.md) to deploy the
 seven bundles, run `verify-v3-candidates.sh` against the disposable guest
 database, and complete the shortened preparation suite.
 
-### Benchmark execution
+### Historical v3 benchmark execution
 
 Run the measurement in a fresh output directory with `--preparation` omitted.
 The full suite runs each candidate twice at 100 RPS during sustained
 measurement. Use the [JVM settings guide](framework-benchmarks/custom-runs.md)
 for custom comparisons.
 
-### Regenerate the reference report
+### Regenerate the historical v3.1 reference report
 
 Extract the curated v3.1 evidence and run the current offline reporter.
 
