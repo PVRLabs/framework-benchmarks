@@ -34,7 +34,7 @@ public final class PortfolioApplication {
         int port = Integer.parseInt(env("SERVER_PORT", "8080"));
         int users = Integer.parseInt(env("PORTFOLIO_SEED_USERS", "1000"));
         int poolSize = Integer.parseInt(env("POOL_MAX_SIZE", "4"));
-        var vertx = Vertx.vertx();
+        var vertx = Vertx.vertx(new io.vertx.core.VertxOptions().setEventLoopPoolSize(1));
         try {
             var pool = PgBuilder.pool().using(vertx).connectingTo(connect)
                     .with(new PoolOptions().setMaxSize(poolSize)).build();
